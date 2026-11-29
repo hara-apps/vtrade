@@ -93,6 +93,10 @@ section{display:none}section.on{display:block}
 .sq.on{background:rgba(63,217,160,.12)}.sq.off{background:rgba(142,152,173,.12)}
 .ghost-red{height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,107,134,.4);background:transparent;
   color:var(--down-t);font-weight:700;font-size:13px}
+.ghost-green{height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(63,217,160,.45);background:rgba(63,217,160,.10);
+  color:var(--up);font-weight:700;font-size:13px}
+.ghost-green:disabled{opacity:.4}
+.snote{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:12px;color:var(--soft);line-height:1.45}
 
 /* ── Рынки ── */
 .search{margin:0 16px;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:16px;
@@ -246,12 +250,14 @@ nav button.on{color:var(--acc-t);font-weight:700}
         <div style="min-width:0"><div style="font-weight:700;font-size:15px">Тест-стратегия</div><div class="lbl" id="ps-st" style="margin-top:2px">—</div></div>
       </div>
       <button class="ghost-red" id="b-stop" style="display:none">Стоп</button>
+      <button class="ghost-green" id="b-start" style="display:none">Запуск</button>
     </div>
     <div class="g3" style="margin-top:14px">
+      <div class="cell"><div class="lbl">Оборот</div><div class="val" id="ps-turn">—</div></div>
+      <div class="cell"><div class="lbl">PnL</div><div class="val" id="ps-pnl">—</div></div>
       <div class="cell"><div class="lbl">Позиций</div><div class="val" id="ps-n">—</div></div>
-      <div class="cell"><div class="lbl">Номинал</div><div class="val" id="ps-not">—</div></div>
-      <div class="cell"><div class="lbl">PnL позиций</div><div class="val" id="ps-pnl">—</div></div>
     </div>
+    <div class="snote" id="ps-note" style="display:none"></div>
   </div>
   <div class="card g2" style="padding:14px 16px">
     <div><div class="lbl">PnL за день</div><div class="val" id="p-day">—</div></div>
@@ -334,7 +340,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '503352f018b1';
+var VERSION = '55afbb52cb85';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -516,24 +522,83 @@ function drawPort() {
       (sinceD ? ' Журнал с ' + sinceD + '.' : ''));
   drawStrat();
 }
-/* Тест-стратегия: что видно по площадке — позиции с её client_order_id и её запросы
-   к площадке за последние 90 с (signer). Остановка — кнопкой в боте. */
-function drawStrat() {
-  var ps = ((BOOK && BOOK.positions) || []).filter(function (p) { return p.owner === 'strategy'; });
-  var on = !!(BOOK && BOOK.strategy && BOOK.strategy.active);
-  $('ps-ico').className = 'sq ' + (on ? 'on' : 'off'); $('ps-ico').style.color = on ? '#3FD9A0' : '#8E98AD';
-  txt($('ps-st'), on ? 'работает: запросы к площадке идут' : ps.length ? 'запросов нет 90 с, позиции на счёте' : 'сейчас не торгует');
-  txt($('ps-n'), ps.length);
-  txt($('ps-not'), ps.length ? money(ps.reduce(function (s, p) { return s + (num(p.notional_usd) || 0); }, 0), 0) : '—');
-  var pnl = ps.reduce(function (s, p) { return s + (num(p.upnl_usd) || 0); }, 0);
-  var e = txt($('ps-pnl'), ps.length ? signed(pnl) : '—'); e.className = 'val ' + (ps.length ? cls(pnl) : 'dim');
-  $('b-stop').style.display = on || ps.length ? '' : 'none';
+/* Тест-стратегия — как на экране бота (perp-1: тот же код состояния): работает / останавливается
+   / остановилась и почему, оборот, PnL с запуска (equity сейчас − на старте прогона), свои
+   позиции, стоп или последняя ошибка. «Запуск» и «Стоп» — через signer, каждый с карточкой. */
+function compact(v) { var f = num(v); if (f == null) return '—'; var a = Math.abs(f);
+  return a >= 1e6 ? '$' + (f / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + 'M' :
+         a >= 1e4 ? '$' + Math.round(f / 1e3).toLocaleString('ru-RU') + 'k' : money(f, 0); }
+function utcWhen(s) { var m = /(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || ''));
+  return m ? m[3] + '.' + m[2] + ', ' + m[4] + ':' + m[5] + ' UTC' : ''; }
+function tsWhen(ts) { if (!ts) return '?'; var d = new Date(ts * 1000);
+  return utcWhen(d.toISOString().replace('T', ' ')); }
+/* Остановка словами: те же причины и советы, что у бота (perp/vapi_ui.exit_text). */
+function exitText(rec) {
+  var kind = (rec || {}).kind, why = String((rec || {}).reason || '').trim();
+  var sh = why ? why.split(': ').slice(-1)[0].slice(0, 160) : '', low = why.toLowerCase();
+  if (kind === 'button') return ['остановлена кнопкой, свои позиции закрыты', 'запустить снова — «Запуск»'];
+  if (kind === 'stopped' && why.indexOf('просадк') >= 0)
+    return ['сработал стоп прогона: просадка дошла до предела (' + sh + ')', 'решение за вами: «Запуск» начнёт новый прогон от текущей equity'];
+  if (kind === 'stopped') return ['ошибка: ' + (sh || 'без описания') + '; свои позиции закрыты', 'можно «Запуск» снова; повторится — напишите в бот'];
+  if (kind === 'not_clean') return ['встала, а закрытие своих позиций НЕ подтверждено: ' + (sh || '?'), 'проверьте позиции; «Запуск» подхватит свои'];
+  if (kind === 'refused') {
+    if (low.indexOf('ключ') >= 0 || low.indexOf('прокси') >= 0) return ['не запустилась: ' + sh, 'в боте: «Подключить», прокси и ключ'];
+    if (low.indexOf('ноль') >= 0 || low.indexOf('пополн') >= 0) return ['не запустилась: на счёте ноль', 'пополните счёт на тестнете и нажмите «Запуск»'];
+    return ['не запустилась: ' + (sh || '?'), 'попробуйте «Запуск» через пару минут'];
+  }
+  return ['прогон окончен', '«Запуск» начнёт новый'];
 }
+function drawStrat() {
+  var s = (BOOK && BOOK.strategy) || {}, ok = s.ok !== false && BOOK && BOOK.strategy;
+  var deact = s.state === 'deactivating', on = !!s.active && !deact, ended = !s.active && s.last_exit;
+  var ico = $('ps-ico'); ico.className = 'sq ' + (on ? 'on' : 'off'); ico.style.color = on ? '#3FD9A0' : deact ? '#E2B35A' : '#8E98AD';
+  var st, note = '';
+  if (!ok) { st = (s && s.detail) || 'состояние не прочитано'; }
+  else if (deact) st = 'останавливается: закрывает свои позиции';
+  else if (on) st = 'работает' + (utcWhen(s.since) ? ' с ' + utcWhen(s.since) : '');
+  else if (ended) { var et = exitText(s.last_exit); st = 'остановилась ' + tsWhen(s.last_exit.ts); note = et[0] + '. Что делать: ' + et[1] + '.'; }
+  else st = 'не запущена';
+  if (ok && s.active && s.first_entry_in_s) st += ' · первый вход через ~' + Math.max(1, Math.round(s.first_entry_in_s / 60)) + ' мин';
+  txt($('ps-st'), st);
+  txt($('ps-turn'), s.turnover != null ? compact(s.turnover) : '—');
+  var e = txt($('ps-pnl'), s.pnl != null ? signed(s.pnl) : '—'); e.className = 'val ' + (s.pnl != null ? cls(s.pnl) : 'dim');
+  txt($('ps-n'), s.open != null ? s.open : '—');
+  if (!note && ok) note = s.stop ? 'Стоп: ' + String(s.stop).slice(0, 200) :
+    (!s.active && s.clean_confirmed) ? 'После остановки своих позиций 0 — проверено чтением площадки.' :
+    s.last_error ? 'Последняя ошибка: ' + String(s.last_error).slice(-200) : '';
+  var n = $('ps-note'); txt(n, note); n.style.display = note ? '' : 'none';
+  var eq = num(((BOOK && BOOK.account) || {}).equity);
+  $('b-stop').style.display = ok && on ? '' : 'none';
+  $('b-start').style.display = ok && !s.active ? '' : 'none';
+  $('b-start').disabled = !(eq > 0);
+  $('b-start').title = eq > 0 ? '' : 'на счёте ноль — пополните счёт на тестнете';
+}
+async function stratAct(action, label) {
+  var r = await call(action, { nonce: STRAT_NONCE }).catch(function (e) { return { ok: false, detail: e.message }; });
+  STRAT_NONCE = nonce();
+  if (!r.ok) return toast(label + ': ' + (r.detail || 'не выполнено'), 7000, 'err');
+  if (BOOK && r.run) { BOOK.strategy = Object.assign({}, BOOK.strategy || {}, r.run, { ok: true }); drawStrat(); }
+  toast(action === 'strategy_start' ? 'Тест-стратегия запущена: первый вход в ближайшие 10 минут' :
+        'Тест-стратегия останавливается: закрывает свои позиции', 6000, action === 'strategy_start' ? 'ok' : 'wait');
+  tick(true);
+}
+var STRAT_NONCE = nonce();
+$('b-start').onclick = function () {
+  var s = (BOOK && BOOK.strategy) || {}, box = mk('div'); STRAT_NONCE = nonce();
+  box.appendChild(mk('div', 'sh-t', 'Запустить тест-стратегию?'));
+  box.appendChild(mk('div', 'sh-s', 'Стратегия сама открывает и закрывает позиции на этом счёте: размер от депозита, стоп по просадке. Пары с вашими ручными позициями пропускает. Первый вход — в ближайшие 10 минут.'));
+  kv(box, 'Equity сейчас', money(((BOOK && BOOK.account) || {}).equity));
+  if (s.stop) kv(box, 'Прошлый стоп', 'будет снят', 'down');
+  kv(box, 'Остановить', 'кнопкой «Стоп»');
+  sheet(box, [['Отмена', null], ['Запустить', function () { stratAct('strategy_start', 'Не запущена'); }, 'go long']]);
+};
 $('b-stop').onclick = function () {
-  var box = mk('div');
-  box.appendChild(mk('div', 'sh-t', 'Остановить тест-стратегию'));
-  box.appendChild(mk('div', 'sh-s', 'Остановка — кнопкой «Остановить» на экране /variational в боте: стратегия закроет свои позиции и подтвердит это чтением площадки. Из «Торговли» её не остановить: у торгового входа такого права нет.'));
-  sheet(box, IN_TG ? [['Отмена', null], ['В бот', function () { try { TG.close(); } catch (e) {} }, 'go']] : [['Понятно', null]]);
+  var s = (BOOK && BOOK.strategy) || {}, box = mk('div'); STRAT_NONCE = nonce();
+  box.appendChild(mk('div', 'sh-t', 'Остановить тест-стратегию?'));
+  box.appendChild(mk('div', 'sh-s', 'Она закроет свои позиции рыночными заявками (это может занять до 25 минут) и остановится. Ваши ручные позиции не тронет.'));
+  kv(box, 'Своих позиций', s.open != null ? String(s.open) : '—');
+  if (s.pnl != null) kv(box, 'PnL с запуска', signed(s.pnl), cls(s.pnl));
+  sheet(box, [['Отмена', null], ['Остановить', function () { stratAct('strategy_stop', 'Не остановлена'); }, 'go red']]);
 };
 var HKIND = 'fills';
 $('b-hist').onclick = async function () {
@@ -808,7 +873,7 @@ function drawPos() {
       var b = mk('button', 'closebtn', 'Закрыть'); b.onclick = function () { askClose(p); }; c.appendChild(b);
     } else if (p.owner === 'strategy') {
       var l = mk('div', 'lock'); l.appendChild(svg(LOCK, '#84CBCD'));
-      l.appendChild(mk('span', '', 'Ведёт тест-стратегия: закроет сама или «Остановить» в боте')); c.appendChild(l);
+      l.appendChild(mk('span', '', 'Ведёт тест-стратегия: закроет сама или «Стоп» на «Портфеле»')); c.appendChild(l);
     }
     box.appendChild(c);
   });

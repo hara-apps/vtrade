@@ -350,7 +350,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '839a16dd6b55';
+var VERSION = 'f301e0dba8c1';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -495,7 +495,7 @@ function ch(m) { var c = CH24[String((m && m.underlying) || short(m && m.symbol)
 async function tick(force) {
   if (document.visibilityState === 'hidden' && !force) return;
   try {
-    if (TAB !== 't-mkt' || FOLLOW) { var at = performance.now(), b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); onBook(b, at); } else if (TAB !== 't-trade') toast(b.detail || 'позиции не прочитаны', 5000, 'err'); }
+    if (TAB !== 't-mkt' || FOLLOW) { var at = performance.now(), b = await call('book'); onBook(b, at); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); } else if (TAB !== 't-trade' && !b.pending_note) toast(b.detail || 'позиции не прочитаны', 5000, 'err'); }
     if (TAB === 't-mkt' || TAB === 't-trade') { var m = await call('markets'); if (m.ok) { MKTS = m.markets || []; drawMkts(); drawMark(); } }
   } catch (e) {
     if (String(e.message) === 'nologin') return gate('Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере».');
@@ -825,8 +825,12 @@ function timing(f, tPos) {
 /* Каждое чтение book (своё и обычный такт) проверяет, не пришла ли ждущая позиция. */
 function onBook(b, askedAt) {
   var f = FOLLOW;
-  if (!f || !b || !b.ok) return;
+  if (!f || !b) return;
   if (askedAt != null && askedAt < f.t0 + f.tAcc) return;   /* чтение начато до приёма заявки */
+  /* signer прекратил внеочередные чтения (вес ≤ 4, пауза площадки): «обновлю позже» —
+     один раз; позицию дальше ловит обычный такт. Приходит и с отказом book. */
+  if (b.pending_note && !f.later) { f.later = true; stat('wait', 'Заявка принята · ' + b.pending_note, timing(f, null)); }
+  if (!b.ok) return;
   var hit = b.confirmed && b.confirmed.cid === f.cid;
   var p = (b.positions || []).filter(function (x) { return x.symbol === f.sym; })[0];
   if (!hit && b.pending !== f.sym && (f.verb === 'open' ? !!p : !p)) hit = true;   /* подтвердил другой такт */
@@ -836,14 +840,20 @@ function onBook(b, askedAt) {
   if (f.verb === 'open' && p) stat('ok', (p.side === 'long' ? 'Лонг ' : 'Шорт ') + short(f.sym) + ': ' + qty(p.size) + ' по ' + price(p.entry), timing(f, tPos));
   else stat('ok', short(f.sym) + (f.verb === 'open' ? ': позиция открыта' : ': позиция закрыта'), timing(f, tPos));
 }
+/* Сроки — те же, что у signer'а (CONFIRM_SCHEDULE_S): 1, 1, 2, 3, 5 с от приёма, пять
+   внеочередных book, не больше: позиции стоят 2 веса при 60 на ключ (Ren 30.11). Дальше —
+   обычный такт раз в 3 с; через 30 с без позиции — итог словами. */
+var CONFIRM_STEPS = [1000, 1000, 2000, 3000, 5000];
 async function follow(f) {
   FOLLOW = f;
-  for (var i = 0; i < 14 && FOLLOW === f; i++) {
-    await new Promise(function (res) { setTimeout(res, i === 0 ? 350 : 1000); });
-    if (FOLLOW !== f) return;
-    try { var at = performance.now(), b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); onBook(b, at); } } catch (e) {}
+  setTimeout(function () {
+    if (FOLLOW === f) { FOLLOW = null; stat('wait', 'Заявка принята, позиция пока не видна: она появится в «Позициях», итог — в «Истории».', timing(f, null)); }
+  }, 30000);
+  for (var i = 0; i < CONFIRM_STEPS.length; i++) {
+    await new Promise(function (res) { setTimeout(res, CONFIRM_STEPS[i]); });
+    if (FOLLOW !== f || f.later) return;
+    try { var at = performance.now(), b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); } onBook(b, at); } catch (e) {}
   }
-  if (FOLLOW === f) { FOLLOW = null; stat('wait', 'Заявка принята, позиция пока не видна: она появится в «Позициях», итог — в «Истории».', timing(f, null)); }
 }
 async function sendOpen(side, n) {
   if (SENDING) return;

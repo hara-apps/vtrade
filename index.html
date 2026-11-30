@@ -165,6 +165,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:11px;ba
 .ls small{font-size:11px;font-weight:700;opacity:.75}
 .ls .long{background:var(--up);color:#04241A}.ls .short{background:var(--down);color:#2A0610}
 .ls button:disabled{opacity:.5}
+/* Ход сделки после нажатия (ТЗ 30.11 §1.4): «принята · исполняется…» -> позиция. */
+.tstat{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13px;
+  border-left:3px solid var(--gold);display:none}
+.tstat.on{display:block}.tstat.ok{border-left-color:var(--up)}.tstat.err{border-left-color:var(--down)}
+.tstat .tm{display:block;margin-top:4px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.confirm{display:flex;align-items:center;gap:10px;margin:10px 16px 0;min-height:44px;font-size:13px;color:var(--dim)}
+.confirm input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 
 /* ── Позиции ── */
 .sumv{font-weight:800;font-size:18px;margin-top:4px}
@@ -309,7 +316,9 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <div class="cell"><span class="dim">Проскальз.</span><b>до 1 %</b></div>
     <div class="cell"><span class="dim">Комиссия</span><b class="up">$0</b></div>
   </div>
+  <div class="tstat" id="d-stat" aria-live="polite"></div>
   <div class="ls"><button class="long" id="b-long">Лонг<small>рост цены</small></button><button class="short" id="b-short">Шорт<small>падение цены</small></button></div>
+  <label class="confirm"><input type="checkbox" id="d-confirm"><span>Подтверждать сделки карточкой</span></label>
 </section>
 
 <section id="t-pos">
@@ -322,6 +331,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
   <div class="chips" id="pos-f" style="padding-bottom:4px">
     <button class="chip hit on" data-f="all">Все</button><button class="chip hit" data-f="manual">Мои ручные</button><button class="chip hit" data-f="strategy">Стратегия</button>
   </div>
+  <div class="tstat" id="pos-stat" aria-live="polite"></div>
   <div id="pos-list"></div>
   <button id="b-closeall" class="wide-red" style="display:none">Закрыть все мои ручные</button>
   <div class="foot" id="pos-note"></div>
@@ -340,7 +350,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '55afbb52cb85';
+var VERSION = '839a16dd6b55';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -428,7 +438,7 @@ async function pass() {
     var j2 = await r2.json().catch(function () { return {}; });
     try { history.replaceState(null, '', location.pathname + '?api=' + encodeURIComponent(API_BASE)); } catch (e) {}
     if (!r2.ok || !j2.session) throw new Error(j2.detail || 'вход по ссылке не удался');
-    AUTH = { t: j2.session, exp: j2.exp };
+    AUTH = { t: j2.session, exp: j2.exp, uid: j2.uid };
     store('vtrade.s', JSON.stringify(AUTH));
     store('vtrade.vk', INTAKE);
     return AUTH.t;
@@ -485,7 +495,7 @@ function ch(m) { var c = CH24[String((m && m.underlying) || short(m && m.symbol)
 async function tick(force) {
   if (document.visibilityState === 'hidden' && !force) return;
   try {
-    if (TAB !== 't-mkt') { var b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); } else if (TAB !== 't-trade') toast(b.detail || 'позиции не прочитаны', 5000, 'err'); }
+    if (TAB !== 't-mkt' || FOLLOW) { var at = performance.now(), b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); onBook(b, at); } else if (TAB !== 't-trade') toast(b.detail || 'позиции не прочитаны', 5000, 'err'); }
     if (TAB === 't-mkt' || TAB === 't-trade') { var m = await call('markets'); if (m.ok) { MKTS = m.markets || []; drawMkts(); drawMark(); } }
   } catch (e) {
     if (String(e.message) === 'nologin') return gate('Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере».');
@@ -750,7 +760,7 @@ function drawTradeSide() {
   SMAX = Math.max(100, Math.min(100000, av != null ? av * (lev || 50) : 5000));
   $('d-slide').value = String(toPos(USD));
   txt($('d-kind'), (lev ? 'плечо ' + lev + '×' : m.max_leverage ? 'плечо до ' + m.max_leverage + '×' : (isTradfi(m) ? 'TradFi' : 'крипта')) + ' · без комиссии');
-  txt($('d-margin'), lev ? money(USD / lev) : 'в карточке');
+  txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill();
 }
 function drawUnits() { var m = mkt(SYM), mk_ = m && num(m.mark);
@@ -777,15 +787,79 @@ function setUsd(v, from) {
   if (from !== 'input') $('d-usd').value = USD.toLocaleString('ru-RU');
   if (from !== 'slide') $('d-slide').value = String(toPos(USD));
   document.querySelectorAll('#d-pre button').forEach(function (x) { x.classList.toggle('on', +x.dataset.u === USD); });
-  var lev = symLev(); txt($('d-margin'), lev ? money(USD / lev) : 'в карточке');
+  var lev = symLev(); txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill(); drawUnits();
 }
 $('d-slide').oninput = function () { setUsd(fromPos(+this.value), 'slide'); };
 $('d-usd').oninput = function () { if (this.value) setUsd(this.value, 'input'); };
 $('d-usd').onblur = function () { this.value = USD.toLocaleString('ru-RU'); };
 document.querySelectorAll('#d-pre button').forEach(function (b) { b.onclick = function () { setUsd(b.dataset.u); }; });
-$('b-long').onclick = function () { confirmTrade('buy'); };
-$('b-short').onclick = function () { confirmTrade('sell'); };
+/* ═══ СДЕЛКА В ОДНО НАЖАТИЕ (ТЗ 30.11 §1) ═══
+   «Лонг»/«Шорт» сразу шлют заявку; карточка — только если включено «Подтверждать сделки»
+   (по умолчанию выключено). Ответ приходит, как площадка приняла заявку; позицию
+   подтверждает следующее чтение book (signer в это время читает позиции внеочередно).
+   Двойное нажатие: одноразовый nonce на нажатие и кнопки заперты, пока заявка в пути. */
+var CONFIRM = load('vtrade.confirm') === '1';
+$('d-confirm').checked = CONFIRM;
+$('d-confirm').onchange = function () { CONFIRM = this.checked; store('vtrade.confirm', CONFIRM ? '1' : null); };
+var OWNER_UID = 360135907;            /* замер «принята за · позиция за» видит только владелец */
+function myUid() { try { if (IN_TG) return +TG.initDataUnsafe.user.id; } catch (e) {} return +(AUTH.uid || 0); }
+var SENDING = false, FOLLOW = null;
+function lockTrade(on) { SENDING = on; $('b-long').disabled = on; $('b-short').disabled = on; }
+function sec(ms) { return (ms / 1000).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' с'; }
+function stat(kind, line, tm) {
+  ['d-stat', 'pos-stat'].forEach(function (id) {
+    var e = $(id); e.textContent = ''; e.className = 'tstat' + (kind ? ' on ' + kind : '');
+    if (!kind) return;
+    e.appendChild(document.createTextNode(line));
+    String(tm || '').split('\n').forEach(function (s) { if (s) e.appendChild(mk('span', 'tm', s)); });
+  });
+}
+function timing(f, tPos) {
+  if (myUid() !== OWNER_UID) return '';
+  var t = f.t || {}, net = (t.reads || []).length;
+  return 'принята за ' + sec(f.tAcc) + (tPos != null ? ' · позиция за ' + sec(tPos) : '') +
+    (t.total_ms != null ? '\nsigner: до заявки ' + t.prep_ms + ' мс (' + (net ? 'чтений сети ' + net : 'всё из кэша') +
+     '), заявка ' + t.order_ms + ' мс, новых соединений ' + t.new_conns : '');
+}
+/* Каждое чтение book (своё и обычный такт) проверяет, не пришла ли ждущая позиция. */
+function onBook(b, askedAt) {
+  var f = FOLLOW;
+  if (!f || !b || !b.ok) return;
+  if (askedAt != null && askedAt < f.t0 + f.tAcc) return;   /* чтение начато до приёма заявки */
+  var hit = b.confirmed && b.confirmed.cid === f.cid;
+  var p = (b.positions || []).filter(function (x) { return x.symbol === f.sym; })[0];
+  if (!hit && b.pending !== f.sym && (f.verb === 'open' ? !!p : !p)) hit = true;   /* подтвердил другой такт */
+  if (!hit) return;
+  FOLLOW = null;
+  var tPos = performance.now() - f.t0;
+  if (f.verb === 'open' && p) stat('ok', (p.side === 'long' ? 'Лонг ' : 'Шорт ') + short(f.sym) + ': ' + qty(p.size) + ' по ' + price(p.entry), timing(f, tPos));
+  else stat('ok', short(f.sym) + (f.verb === 'open' ? ': позиция открыта' : ': позиция закрыта'), timing(f, tPos));
+}
+async function follow(f) {
+  FOLLOW = f;
+  for (var i = 0; i < 14 && FOLLOW === f; i++) {
+    await new Promise(function (res) { setTimeout(res, i === 0 ? 350 : 1000); });
+    if (FOLLOW !== f) return;
+    try { var at = performance.now(), b = await call('book'); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); onBook(b, at); } } catch (e) {}
+  }
+  if (FOLLOW === f) { FOLLOW = null; stat('wait', 'Заявка принята, позиция пока не видна: она появится в «Позициях», итог — в «Истории».', timing(f, null)); }
+}
+async function sendOpen(side, n) {
+  if (SENDING) return;
+  lockTrade(true);
+  var t0 = performance.now(), sym = SYM, usd = USD;
+  stat('wait', (side === 'buy' ? 'Лонг ' : 'Шорт ') + short(sym) + ' на ' + money(usd, 0) + ': отправляю…');
+  var r = await call('open', { symbol: sym, side: side, usd: usd, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
+  lockTrade(false);
+  if (!r.ok) return stat('err', 'Сделка не открыта: ' + (r.detail || '?'));
+  var f = { sym: sym, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'open' };
+  stat('wait', (r.duplicate ? 'Эта сделка уже отправлена' : 'Заявка принята') + ' · исполняется…', timing(f, null));
+  if (r.position_read) { onBook({ ok: true, confirmed: { cid: f.cid }, positions: (BOOK && BOOK.positions) || [] }); return tick(true); }
+  follow(f);
+}
+$('b-long').onclick = function () { CONFIRM ? confirmTrade('buy') : sendOpen('buy', nonce()); };
+$('b-short').onclick = function () { CONFIRM ? confirmTrade('sell') : sendOpen('sell', nonce()); };
 
 /* ═══ ПОДТВЕРЖДЕНИЕ: карточка с perp-1, потом одна заявка (nonce зашит) ═══ */
 function sheet(content, buttons) {
@@ -814,16 +888,8 @@ async function confirmTrade(side) {
   kv(box, 'Текущая mark', price(q.mark)); kv(box, 'Проскальзывание', 'до ' + (+q.max_slippage * 100) + ' %');
   kv(box, 'Оценка маржи', q.margin_usd ? money(q.margin_usd) + ' при плече ' + q.leverage + '×' : 'не прочитана');
   kv(box, 'Комиссия', '$0', 'up');
-  sheet(box, [['Отмена', null], ['Подтвердить', async function () {
-    var r = await call('open', { symbol: SYM, side: side, usd: USD, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
-    var p = r.position || {}, sz = parseFloat(p.size);
-    if (!r.ok) return toast('Сделка не открыта: ' + (r.detail || '?'), 7000, 'err');
-    var read = r.position_read && sz;
-    toast((r.duplicate ? 'Эта сделка уже отправлена. ' : '') + (read ?
-      short(SYM) + ': позиция ' + (sz > 0 ? 'лонг ' : 'шорт ') + qty(sz) + ' по ' + price(p.entry_price) + ' (прочитано с площадки)' :
-      'Заявка принята, позиция появится через пару секунд'), 6000, read ? 'ok' : 'wait');
-    tab('t-pos');
-  }, 'go ' + (side === 'buy' ? 'long' : 'short')]]);
+  sheet(box, [['Отмена', null], ['Подтвердить', function () { sendOpen(side, n); },
+              'go ' + (side === 'buy' ? 'long' : 'short')]]);
 }
 
 /* ═══ ПОЗИЦИИ ═══ */
@@ -870,7 +936,7 @@ function drawPos() {
       d2.appendChild(mk('b', cls(p.cum_funding), signed(p.cum_funding))); g.appendChild(d2); }
     c.appendChild(g);
     if (p.owner === 'manual') {
-      var b = mk('button', 'closebtn', 'Закрыть'); b.onclick = function () { askClose(p); }; c.appendChild(b);
+      var b = mk('button', 'closebtn', 'Закрыть'); b.onclick = function () { askClose(p, b); }; c.appendChild(b);
     } else if (p.owner === 'strategy') {
       var l = mk('div', 'lock'); l.appendChild(svg(LOCK, '#84CBCD'));
       l.appendChild(mk('span', '', 'Ведёт тест-стратегия: закроет сама или «Стоп» на «Портфеле»')); c.appendChild(l);
@@ -882,20 +948,29 @@ function drawPos() {
   txt($('pos-note'), BOOK && BOOK.stale ? 'Данные ' + (BOOK.age_s | 0) + ' с назад: вес площадки занят под стратегию.' : '');
   drawAge();
 }
-function askClose(p) {
-  var box = mk('div'), n = nonce();
+/* Закрыть одну позицию — тоже в одно нажатие; карточка — по той же настройке. */
+async function sendClose(p, n, btn) {
+  if (SENDING) return;
+  lockTrade(true); if (btn) { btn.disabled = true; txt(btn, 'Закрываю…'); }
+  var t0 = performance.now();
+  var r = await call('close', { symbol: p.symbol, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
+  lockTrade(false); if (btn) { btn.disabled = false; txt(btn, 'Закрыть'); }
+  if (r.gone) return stat('wait', 'Позиции по ' + short(p.symbol) + ' уже нет.');
+  if (!r.ok) return stat('err', 'Не закрыта: ' + (r.detail || '?'));
+  var f = { sym: p.symbol, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'close' };
+  stat('wait', 'Закрытие ' + short(p.symbol) + ' принято · исполняется…', timing(f, null));
+  if (r.position_read) { onBook({ ok: true, confirmed: { cid: f.cid }, positions: [] }); return tick(true); }
+  follow(f);
+}
+function askClose(p, btn) {
+  var n = nonce();
+  if (!CONFIRM) return sendClose(p, n, btn);
+  var box = mk('div');
   box.appendChild(mk('div', 'sh-t', 'Закрыть ' + p.symbol + ' целиком?'));
   box.appendChild(mk('div', 'sh-s', 'Рыночная заявка только на уменьшение (reduce_only).'));
   kv(box, 'Позиция', (p.side === 'long' ? 'лонг ' : 'шорт ') + qty(p.size) + ' ' + short(p.symbol));
   kv(box, 'PnL сейчас', signed(p.upnl_usd), cls(p.upnl_usd));
-  sheet(box, [['Отмена', null], ['Закрыть', async function () {
-    var r = await call('close', { symbol: p.symbol, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
-    if (r.gone) return toast('Позиции по ' + short(p.symbol) + ' уже нет.', 4000, 'wait');
-    if (!r.ok) return toast(r.detail || 'не закрыта', 6000, 'err');
-    var sz = parseFloat((r.position || {}).size), done = r.position_read && !sz;
-    toast(done ? short(p.symbol) + ' закрыта: позиция ноль (прочитано с площадки)' : 'Закрытие принято', 5000, done ? 'ok' : 'wait');
-    tick(true);
-  }, 'go red']]);
+  sheet(box, [['Отмена', null], ['Закрыть', function () { sendClose(p, n, btn); }, 'go red']]);
 }
 $('b-closeall').onclick = function () {
   var box = mk('div'), n = nonce();

@@ -141,6 +141,7 @@ section{display:none}section.on{display:block}
 .chartbox{margin:0 16px;border-radius:18px;background:var(--card2);border:1px solid rgba(255,255,255,.05);overflow:hidden}
 #chart{height:212px}
 #src{padding:4px 10px 8px;font-size:10px;color:var(--dim2);min-height:22px}
+.cmp{padding:0 20px 6px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .usd{display:flex;align-items:baseline;gap:2px;margin-top:4px}
 .usd span{font-family:Unbounded,Manrope,sans-serif;font-weight:600;font-size:30px}
 .usd input{font-family:Unbounded,Manrope,sans-serif;font-weight:600;font-size:30px;color:var(--text);background:transparent;
@@ -294,13 +295,14 @@ nav button.on{color:var(--acc-t);font-weight:700}
         <span class="sub" id="d-kind" style="display:block;margin-top:2px"></span></span>
     </button>
     <button class="starbtn" id="d-star" aria-label="В мои пары"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6F7A90" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
-    <div class="pxbig"><b id="d-mark">—</b><span id="d-ch"></span></div>
+    <div class="pxbig"><b id="d-mark"></b><span id="d-ch"></span></div>
   </div>
   <div class="tfrow" id="d-tf">
     <button class="tf hit" data-tf="5m">5м</button><button class="tf hit on" data-tf="15m">15м</button>
     <button class="tf hit" data-tf="1h">1ч</button><button class="tf hit" data-tf="4h">4ч</button>
-    <span id="d-idx">индекс —</span>
+    <span id="d-idx"></span>
   </div>
+  <div class="cmp" id="d-cmp" style="display:none"></div>
   <div class="chartbox"><div id="chart"></div><div id="src"></div></div>
   <div class="card" style="margin-top:12px;padding:14px 16px">
     <div class="row"><span class="lbl" style="font-weight:600">Размер</span><span class="lbl" id="d-units"></span></div>
@@ -350,7 +352,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = 'f301e0dba8c1';
+var VERSION = 'c1d0c88940e1';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -495,8 +497,14 @@ function ch(m) { var c = CH24[String((m && m.underlying) || short(m && m.symbol)
 async function tick(force) {
   if (document.visibilityState === 'hidden' && !force) return;
   try {
-    if (TAB !== 't-mkt' || FOLLOW) { var at = performance.now(), b = await call('book'); onBook(b, at); if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); } else if (TAB !== 't-trade' && !b.pending_note) toast(b.detail || 'позиции не прочитаны', 5000, 'err'); }
-    if (TAB === 't-mkt' || TAB === 't-trade') { var m = await call('markets'); if (m.ok) { MKTS = m.markets || []; drawMkts(); drawMark(); } }
+    /* На экране сделки book несёт mark ТЕСТНЕТА выбранной пары (раз в 3 с, ключом
+       человека); «Рынки» signer'а не трогают вовсе — цены там из общего потока (§2). */
+    if (TAB !== 't-mkt' || FOLLOW) {
+      var at = performance.now(), b = await call('book', TAB === 't-trade' ? { symbol: SYM } : {});
+      onBook(b, at);
+      if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); drawMark(); }
+      else if (!quiet(b)) toast(b.detail || 'позиции не прочитаны', 5000, 'err');
+    }
   } catch (e) {
     if (String(e.message) === 'nologin') return gate('Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере».');
     toast(String(e.message || e), 5000, 'err');
@@ -505,8 +513,40 @@ async function tick(force) {
 }
 setInterval(function () { tick(false); }, 3000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(true); });
+/* Вес площадки, пауза, 429 — дело signer'а, а не человека: внутренних слов не показываем.
+   Данные остаются прежними, и рядом тихая пометка «обновлено N с назад» (ТЗ 30.11 §2.5). */
+function quiet(b) {
+  return !!(b && (b.held || b.local_pause || b.pending_note || b.rule === 'weight' ||
+                  b.rule === 'rate_limited' || b.rule === 'transport'));
+}
+var CH24_LABEL = '';
 async function ch24() {
-  try { var r = await fetch(API_BASE + '/vapi/change24'); var j = await r.json(); CH24 = j.change || {}; txt($('m-src'), j.label || ''); drawMkts(); drawMark(); } catch (e) {}
+  try { var r = await fetch(API_BASE + '/vapi/change24'); var j = await r.json(); CH24 = j.change || {}; CH24_LABEL = j.label || ''; drawSrc(); drawMkts(); drawMark(); } catch (e) {}
+}
+
+/* ═══ РЫНОК: один общий поток Variational на всех (ТЗ 30.11 §2) ═══
+   Цены списка, объём, OI, фандинг — публичный /metadata/stats МЕЙННЕТА через Worker
+   (/vapi/market, кэш края 10 с): вес ключа человека на это не тратится. Источник молчит —
+   одна строка «цены временно недоступны», прочерков вместо цены нет. */
+var PUB = {}, PUB_AT = 0, PUB_LABEL = '', PUB_DOWN = false;
+async function market() {
+  if (document.visibilityState === 'hidden') return;
+  try {
+    var r = await fetch(API_BASE + '/vapi/market'), j = await r.json();
+    if (!r.ok || !j.markets) throw new Error(j.detail || r.status);
+    var m = {}; j.markets.forEach(function (x) { m[x.t] = x; });
+    PUB = m; PUB_AT = j.at || Date.now(); PUB_LABEL = j.label || ''; PUB_DOWN = false;
+  } catch (e) { PUB_DOWN = true; }
+  drawSrc(); drawMkts(); drawMark();
+}
+function pub(m) { return m ? PUB[String(m.underlying || short(m.symbol)).toUpperCase()] : null; }
+function pubAge() { return PUB_AT ? Math.max(0, Math.round((Date.now() - PUB_AT) / 1000)) : null; }
+function drawSrc() {
+  var a = pubAge(), lines = [];
+  if (PUB_DOWN && !PUB_AT) lines.push('цены временно недоступны');
+  else if (PUB_LABEL) lines.push(PUB_LABEL + (a != null && a >= 20 ? ' · обновлено ' + a + ' с назад' : ''));
+  if (CH24_LABEL) lines.push(CH24_LABEL);
+  txt($('m-src'), lines.join(' · '));
 }
 
 /* ═══ ПОРТФЕЛЬ ═══ */
@@ -685,6 +725,7 @@ function drawMkts() {
       .sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
   }
   rows = rows.slice(0, 120);
+  if (PUB_DOWN && !PUB_AT && rows.length) box.appendChild(mk('div', 'empty', 'цены временно недоступны'));
   if (!rows.length) box.appendChild(mk('div', 'empty', !MKTS.length ? 'Загружаю рынки…' :
     KIND === 'fav' && !q ? 'Своих пар пока нет: отметьте звёздочкой на экране сделки.' : 'Ничего не нашлось.'));
   rows.forEach(function (m) {
@@ -694,7 +735,8 @@ function drawMkts() {
     if (m.max_leverage) head.appendChild(mk('span', 'lev', m.max_leverage + '×'));     /* только если поле есть в /v1/instruments */
     mid.appendChild(head);
     mid.appendChild(mk('div', 'sub', m.symbol + ' · ' + (isTradfi(m) ? 'TradFi' : 'крипта')));
-    px.appendChild(mk('b', '', price(m.mark)));
+    var pm = pub(m);                                     /* цена — общий поток; нет — пусто, не «—» */
+    if (pm && pm.p) px.appendChild(mk('b', '', price(pm.p)));
     var c = ch(m);
     if (c != null) px.appendChild(mk('span', c >= 0 ? 'up' : 'down', pct(c)));       /* нет данных — нет строки */
     r.appendChild(mid); r.appendChild(px);
@@ -738,17 +780,27 @@ async function chartLoad() {
   }
   drawMark();
 }
+/* Цена на экране сделки: mark ТЕСТНЕТА выбранной пары (book, раз в 3 с) — по нему
+   исполнится заявка. Его нет (вес занят) — цена общего потока мейннета, с подписью. */
+function testMark() { var x = BOOK && BOOK.mark; return x && x.symbol === SYM ? x : null; }
+function curPrice() { var t = testMark(), p = pub(mkt(SYM) || { symbol: SYM }); return num(t ? t.mark : p && p.p); }
 function drawMark() {
-  var m = mkt(SYM);
-  if (!m) return;
-  txt($('d-mark'), price(m.mark));
-  txt($('d-idx'), 'индекс ' + price(m.index));
+  var m = mkt(SYM) || { symbol: SYM }, t = testMark(), p = pub(m), v = curPrice();
+  txt($('d-mark'), v != null ? price(v) : '');
+  txt($('d-idx'), t ? (t.index != null ? 'индекс ' + price(t.index) : 'mark тестнета') :
+      p && p.p ? 'цена мейннета' : (PUB_DOWN ? 'цены временно недоступны' : ''));
   var c = ch(m), e = txt($('d-ch'), c == null ? '' : pct(c)); e.className = c == null ? '' : (c >= 0 ? 'up' : 'down');
+  /* Владельцу — расхождение тестнета и мейннета числом (ТЗ 30.11 §2.3: решить отдельно). */
+  var cmp = $('d-cmp');
+  if (myUid() === OWNER_UID && t && p && p.p) {
+    var d = (num(t.mark) / p.p - 1) * 100;
+    txt(cmp, 'тестнет ' + price(t.mark) + ' · мейннет ' + price(p.p) + ' · ' + pct(d)); cmp.style.display = 'block';
+  } else { txt(cmp, ''); cmp.style.display = 'none'; }
   drawUnits();
-  if (SERIES && m.mark != null) {
+  if (SERIES && v != null) {
     if (MARKLINE) SERIES.removePriceLine(MARKLINE);
-    MARKLINE = SERIES.createPriceLine({ price: parseFloat(m.mark), color: '#D951EF', lineWidth: 1,
-                                        lineStyle: 2, axisLabelVisible: true, title: 'mark Variational' });
+    MARKLINE = SERIES.createPriceLine({ price: v, color: '#D951EF', lineWidth: 1, lineStyle: 2, axisLabelVisible: true,
+                                        title: t ? 'mark Variational' : 'Variational (мейннет)' });
   }
 }
 function symLev() {
@@ -763,7 +815,7 @@ function drawTradeSide() {
   txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill();
 }
-function drawUnits() { var m = mkt(SYM), mk_ = m && num(m.mark);
+function drawUnits() { var mk_ = curPrice();
   txt($('d-units'), mk_ ? '≈ ' + (USD / mk_).toLocaleString('ru-RU', { maximumSignificantDigits: 4 }) + ' ' + short(SYM) : ''); }
 function drawStar() { var on = FAV.indexOf(SYM) >= 0, p = $('d-star').querySelector('svg');
   p.setAttribute('fill', on ? '#E2B35A' : 'none'); p.setAttribute('stroke', on ? '#E2B35A' : '#6F7A90'); }
@@ -955,7 +1007,7 @@ function drawPos() {
   });
   var mine = all.filter(function (p) { return p.owner === 'manual'; });
   $('b-closeall').style.display = mine.length && PF !== 'strategy' ? 'block' : 'none';
-  txt($('pos-note'), BOOK && BOOK.stale ? 'Данные ' + (BOOK.age_s | 0) + ' с назад: вес площадки занят под стратегию.' : '');
+  txt($('pos-note'), '');                 /* вес площадки — забота signer'а: только «обновлено N с назад» */
   drawAge();
 }
 /* Закрыть одну позицию — тоже в одно нажатие; карточка — по той же настройке. */
@@ -1004,8 +1056,9 @@ $('b-closeall').onclick = function () {
     return gate(String(e.message || e));
   }
   $('gate').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'grid';
-  setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000);
-  call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawMkts(); } }).catch(function () {});
+  setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000);
+  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawMkts(); drawMark(); } }).catch(function () {}); };
+  pairs(); setInterval(pairs, 600000);   /* пары тестнета — раз в 10 минут, цен signer не читает */
 })();
 </script>
 </body>

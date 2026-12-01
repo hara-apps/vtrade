@@ -67,7 +67,10 @@ section{display:none}section.on{display:block}
 .cell{padding:10px;border-radius:12px;background:var(--card2);min-width:0}
 .cell .lbl{font-size:11px}
 .foot{padding:12px 20px 0;font-size:11px;color:var(--dim2)}
-/* hit: видимая кнопка меньше 44 px, а область касания — 44+ */
+/* hit: видимая кнопка меньше 44 px, а область касания — 44+. position:relative ОБЯЗАТЕЛЕН: без него
+   ::before считается от ближайшего позиционированного предка и растягивается на всю его ширину —
+   прод 02.12: невидимые зоны звёздочек «Рынков» накрыли строки, тап по строке ставил звезду. */
+.hit{position:relative}
 .hit::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:46px;transform:translateY(-50%)}
 
 /* ── Портфель ── */
@@ -124,8 +127,9 @@ section{display:none}section.on{display:block}
 .sub{font-size:12px;color:var(--dim);margin-top:3px}
 .mkt .px{text-align:right}
 .chips.cats{padding-top:0;gap:6px}.chips.cats:empty{display:none}
+.lev.swapb{color:#E2B35A;background:rgba(226,179,90,.14)}
 .chips.cats .chip{height:30px;padding:0 11px;font-size:12px}
-.mstar{flex:none;width:36px;height:44px;margin:-8px -4px -8px -8px;display:flex;align-items:center;justify-content:center;color:#6F7A90}
+.mstar{position:relative;flex:none;width:44px;height:44px;margin:-8px -6px -8px -10px;display:flex;align-items:center;justify-content:center;color:#6F7A90}
 .mstar.on{color:#E2B35A}
 .mkt .px b{display:block;font-weight:700;font-size:15px}
 .mkt .px span{display:block;font-size:12px;font-weight:700;margin-top:4px}
@@ -251,6 +255,7 @@ body.trade main{padding-bottom:0}
 .tpsl input{height:40px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
 .tpsl .go{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:800}
 .tpsl .note{margin-top:6px;font-size:11px;color:var(--dim)}
+.liqwarn{font-size:11px;font-weight:700;color:var(--gold);margin-top:3px}.liqwarn:empty{display:none}
 .sharebtn{margin-top:10px;width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:13px;font-weight:800}
 .cardimg{display:block;width:100%;max-width:340px;margin:10px auto 0;border-radius:14px;aspect-ratio:1080/1350}
 .cardopts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--soft)}
@@ -369,6 +374,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <button class="chip hit on" data-k="all" data-t="common.all">Все</button><button class="chip hit" data-k="crypto" data-t="mkt.crypto">Крипта</button><button class="chip hit" data-k="tradfi" data-t="mkt.tradfi">TradFi</button>
     <button class="chip hit gold" data-k="fav"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="mkt.fav">Мои</span></button>
   </div>
+  <div class="chips cats" id="m-ct"></div>
   <div class="chips cats" id="m-cat"></div>
   <div class="thead"><span data-t="mkt.pair">Пара</span><span class="sorts" id="m-sort"><button class="srt hit" data-s="p"><span data-t="mkt.s.price">цена</span><i class="arr"></i></button><button class="srt hit" data-s="c"><span data-t="mkt.s.ch">24 ч</span><i class="arr"></i></button><button class="srt hit" data-s="v"><span data-t="mkt.s.vol">объём</span><i class="arr"></i></button><button class="srt hit" data-s="oi"><span data-t="mkt.s.oi">OI</span><i class="arr"></i></button><button class="srt hit" data-s="f"><span data-t="mkt.s.fund">фандинг</span><i class="arr"></i></button></span></div>
   <div id="m-list"></div>
@@ -404,7 +410,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <div class="tpslpop" id="d-tpsl">
       <div class="t" data-t="tpsl.title">TP и SL при открытии</div>
       <div class="g"><div><input type="text" id="d-tp" inputmode="decimal" placeholder="TP, цена" data-t-ph="tpsl.tp_ph" aria-label="TP, цена" data-t-aria="tpsl.tp_ph"><div class="pv up" id="d-tp-pv"></div></div>
-        <div><input type="text" id="d-sl" inputmode="decimal" placeholder="SL, цена" data-t-ph="tpsl.sl_ph" aria-label="SL, цена" data-t-aria="tpsl.sl_ph"><div class="pv down" id="d-sl-pv"></div></div></div>
+        <div><input type="text" id="d-sl" inputmode="decimal" placeholder="SL, цена" data-t-ph="tpsl.sl_ph" aria-label="SL, цена" data-t-aria="tpsl.sl_ph"><div class="pv down" id="d-sl-pv"></div><div class="liqwarn" id="d-sl-warn"></div></div></div>
       <div class="note" id="d-tpsl-note" data-t="tpsl.open_note">Поставятся сразу после открытия позиции. % — от маржи.</div>
       <div class="b"><button class="hit" id="d-tpsl-clear" data-t="tpsl.clear">Снять</button><button class="go hit" id="d-tpsl-ok" data-t="tpsl.done">Готово</button></div>
     </div>
@@ -452,7 +458,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = 'c5f3a0c559a8';
+var VERSION = 'b3f8e01504a5';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -607,6 +613,10 @@ var L = {
   'mkt.crypto_l': ['крипта', 'crypto'],
   'mkt.vol': ['об. {v}', 'vol {v}'],
   'mkt.fund': ['фанд. {v}', 'fund. {v}'],
+  'mkt.fund_ls': ['фанд. L {l} · S {s}', 'fund. L {l} · S {s}'],
+  'mkt.ct.perp': ['PERP', 'PERP'],
+  'mkt.ct.swap': ['SWAP', 'SWAP'],
+  'tpsl.liq_first': ['ликвидация наступит раньше стопа: {p}', 'liquidation comes before the stop: {p}'],
   'mkt.prices_down': ['цены временно недоступны', 'prices temporarily unavailable'],
   'mkt.loading': ['Загружаю рынки…', 'Loading markets…'],
   'mkt.no_fav': ['Своих пар пока нет: отметьте звёздочкой на экране сделки.', 'No favorites yet: star a pair on the trade screen.'],
@@ -622,6 +632,7 @@ var L = {
   /* сделка */
   'pair.vol': ['об. 24 ч {v}', 'vol 24h {v}'],
   'pair.fund': ['фандинг {v} год.', 'funding {v} APR'],
+  'pair.fund_ls': ['фандинг L {l} · S {s} год.', 'funding L {l} · S {s} APR'],
   'pair.next_fund': ['списание через {t}', 'next in {t}'],
   'tf.5m': ['5м', '5m'],
   'tf.15m': ['15м', '15m'],
@@ -989,8 +1000,9 @@ function drawPair() {
     if (p.v != null) a.push(T('pair.vol', { v: compact(p.v) }));
     if (p.oi != null) a.push('OI ' + compact(p.oi));
     if (p.f != null) a.push(T('pair.fund', { v: apr(p.f) }));
-    var u = untilFunding(p.fi, Math.floor(Date.now() / 1000));
-    if (u != null && p.f != null) a.push(T('pair.next_fund', { t: hms(u) }));
+    if (p.fl != null || p.fs != null) a.push(T('pair.fund_ls', { l: p.fl != null ? apr(p.fl) : '—', s: p.fs != null ? apr(p.fs) : '—' }));
+    var now_ = Math.floor(Date.now() / 1000), u = p.fn && p.fn > now_ ? p.fn - now_ : untilFunding(p.fi, now_);
+    if (u != null && (p.f != null || p.fl != null)) a.push(T('pair.next_fund', { t: hms(u) }));
   }
   txt($('d-strip'), a.join(' · '));
 }
@@ -1086,7 +1098,8 @@ var FAV = (function () { try { return JSON.parse(load('vtrade.fav') || '[]'); } 
 /* TradFi у Variational — по тикеру; список совпадает с опорными источниками Worker'а. */
 var TRADFI = ['XAU', 'XAG', 'CL', 'COPPER', 'US500', 'QQQ', 'SPY', 'TSLA', 'SOXL', 'NBIS', 'PLTR', 'MU',
               'NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'COIN', 'MSTR', 'HOOD', 'AMD', 'CRCL', 'OPENAI'];
-function isTradfi(m) { var t = String(m.underlying || short(m.symbol)).toUpperCase();
+function isTradfi(m) { if (isSwap(m)) return true;               /* SWAP у Variational — индексы, сырьё, валюты */
+  var t = String(m.underlying || short(m.symbol)).toUpperCase();
   return !!(ICONS && ICONS.cls && ICONS.cls[t]) || TRADFI.indexOf(t) >= 0; }
 function mkt(sym) { return MKTS.filter(function (x) { return x.symbol === sym; })[0]; }
 function ch(m) { var c = CH24[String((m && m.underlying) || short(m && m.symbol)).toUpperCase()]; return c == null ? null : c; }
@@ -1139,7 +1152,21 @@ async function market() {
   } catch (e) { PUB_DOWN = true; }
   drawSrc(); drawMkts(true); drawMark(); drawPair();
 }
-function pub(m) { return m ? PUB[String(m.underlying || short(m.symbol)).toUpperCase()] : null; }
+/* SWAP (Ren 02.12): торгуется через API; в общем потоке (Worker, v2) у него свой ключ — полный символ
+   (US500-SWAP), у PERP — тикер без суффикса. SWAP не берёт данные PERP того же тикера. */
+function isSwap(m) { return !!m && (m.kind === 'swap' || /-SWAP$/i.test(String(m.symbol || ''))); }
+function pub(m) {
+  if (!m) return null;
+  if (isSwap(m)) return PUB[String(m.symbol).toUpperCase()] || null;
+  return PUB[String(m.underlying || short(m.symbol)).toUpperCase()];
+}
+/* Тип рядом с тикером — где тикер есть в двух видах: «US500 · SWAP» и «US500 · PERP»; SWAP — всегда. */
+function symLabel(sym) {
+  var s = String(sym || ''), t = short(s), sw = /-SWAP$/i.test(s);
+  if (sw) return t + ' · SWAP';
+  var twin = MKTS.some(function (m) { return isSwap(m) && String(m.underlying || short(m.symbol)).toUpperCase() === t.toUpperCase(); });
+  return twin ? t + ' · PERP' : t;
+}
 function pubAge() { return PUB_AT ? Math.max(0, Math.round((Date.now() - PUB_AT) / 1000)) : null; }
 function drawSrc() {
   var a = pubAge(), lines = [];
@@ -1269,7 +1296,7 @@ $('b-hist').onclick = async function () {
       if (!tr.length) list.appendChild(mk('div', 'empty', T('hist.no_trades')));
       tr.slice(0, 30).forEach(function (c) {
         var r = mk('div', 'hrow'), l = mk('div');
-        l.appendChild(mk('b', c.pnl >= 0 ? 'up' : 'down', short(c.sym) + ' ' + T(c.dir > 0 ? 'card.long' : 'card.short') + ' ' + signed(c.pnl)));
+        l.appendChild(mk('b', c.pnl >= 0 ? 'up' : 'down', symLabel(c.sym) + ' ' + T(c.dir > 0 ? 'card.long' : 'card.short') + ' ' + signed(c.pnl)));
         l.appendChild(mk('div', 'dim', T('hist.trade_line', { q: qty(c.size), e: price(c.entry, c.sym), x: price(c.last, c.sym) })));
         r.appendChild(l);
         var rr = mk('div', 'r'); rr.appendChild(mk('div', '', new Date(c.t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
@@ -1280,7 +1307,7 @@ $('b-hist').onclick = async function () {
       if (!(h.fills || []).length) list.appendChild(mk('div', 'empty', T('hist.no_fills')));
       (h.fills || []).slice(0, 50).forEach(function (f) {
         var r = mk('div', 'hrow'), l = mk('div');
-        l.appendChild(mk('b', f.side === 'buy' ? 'up' : 'down', T(f.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: short(f.symbol) })));
+        l.appendChild(mk('b', f.side === 'buy' ? 'up' : 'down', T(f.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: symLabel(f.symbol) })));
         l.appendChild(mk('div', 'dim', T('hist.at', { q: qty(f.size), p: price(f.price, f.symbol) })));
         r.appendChild(l);
         var rr = mk('div', 'r'); rr.appendChild(mk('div', '', who(f.owner)));
@@ -1292,7 +1319,7 @@ $('b-hist').onclick = async function () {
       else if (!h.orders.length) list.appendChild(mk('div', 'empty', T('hist.no_orders')));
       (h.orders || []).slice(0, 50).forEach(function (o) {
         var r = mk('div', 'hrow'), l = mk('div');
-        l.appendChild(mk('b', o.side === 'buy' ? 'up' : 'down', T(o.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: short(o.symbol) })));
+        l.appendChild(mk('b', o.side === 'buy' ? 'up' : 'down', T(o.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: symLabel(o.symbol) })));
         l.appendChild(mk('div', 'dim', (o.type === 'market' ? T('hist.market') : o.type === 'limit' ? T('hist.limit') + (o.trigger_by ? T('hist.trig', { x: o.trigger_by }) : '') : (o.type || '?')) +
                          ' · ' + qty(o.size) + (o.price ? T('hist.px', { x: price(o.price, o.symbol) }) : '') + (o.reduce_only ? T('hist.reduce') : '')));
         r.appendChild(l);
@@ -1501,6 +1528,7 @@ function pubLine(p) {
   if (p.v != null) a.push(T('mkt.vol', { v: compact(p.v) }));
   if (p.oi != null) a.push('OI ' + compact(p.oi));
   if (p.f != null) a.push(T('mkt.fund', { v: apr(p.f) }));
+  if (p.fl != null || p.fs != null) a.push(T('mkt.fund_ls', { l: p.fl != null ? apr(p.fl) : '—', s: p.fs != null ? apr(p.fs) : '—' }));
   return a.join(' · ');
 }
 document.querySelectorAll('#m-sort button').forEach(function (b) {
@@ -1534,6 +1562,7 @@ function drawMkts(soft) {
     if (m.status !== 'open') return false;
     if (q) return short(m.symbol).indexOf(q) >= 0;
     if (KIND === 'fav') return FAV.indexOf(m.symbol) >= 0;
+    if (CT !== 'all' && (CT === 'swap') !== isSwap(m)) return false;
     if (CAT !== 'all' && catsOf(m).indexOf(CAT) < 0) return false;   /* пара без категории — только во «Все» */
     if (KIND === 'all') return true;
     return KIND === 'tradfi' ? isTradfi(m) : !isTradfi(m);
@@ -1545,7 +1574,7 @@ function drawMkts(soft) {
   rows.forEach(function (m) {
     var r = mk('button', 'mkt'), mid = mk('div', 'mid'), px = mk('div', 'px'), head = mk('div', 'tags');
     /* звёздочка «в избранное» прямо в строке, как на сайте Variational; тап по ней пару не открывает */
-    var st = mk('span', 'mstar hit' + (FAV.indexOf(m.symbol) >= 0 ? ' on' : ''));
+    var st = mk('span', 'mstar' + (FAV.indexOf(m.symbol) >= 0 ? ' on' : ''));     /* своя зона 44×44, без .hit */
     st.setAttribute('role', 'button'); st.setAttribute('aria-label', T('mkt.fav_on'));
     st.appendChild(starEl(FAV.indexOf(m.symbol) >= 0));
     st.onclick = function (e) { e.stopPropagation(); favToggle(m.symbol); var on = FAV.indexOf(m.symbol) >= 0;
@@ -1554,6 +1583,8 @@ function drawMkts(soft) {
     var lg = logo(mk('span', 'mono'), m.symbol);
     r.appendChild(lg);
     head.appendChild(mk('span', 'sym', short(m.symbol)));
+    if (isSwap(m)) head.appendChild(mk('span', 'lev swapb', 'SWAP'));
+    else if (symLabel(m.symbol) !== short(m.symbol)) head.appendChild(mk('span', 'lev', 'PERP'));
     if (m.max_leverage) head.appendChild(mk('span', 'lev', m.max_leverage + '×'));     /* только если поле есть в /v1/instruments */
     mid.appendChild(head);
     var sub = mk('div', 'sub'), b = mk('b'), c = mk('span');
@@ -1567,11 +1598,21 @@ function drawMkts(soft) {
   MROWS_KEY = mktSetKey();
   if (keepY != null) window.scrollTo(0, keepY);
 }
-function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, CAT, $('m-q').value.trim(), SORT, DIR, KIND === 'fav' ? FAV.join() : ''].join(':'); }
+function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, CT, CAT, $('m-q').value.trim(), SORT, DIR, KIND === 'fav' ? FAV.join() : ''].join(':'); }
 /* ═══ КАТЕГОРИИ ВТОРОЙ СТРОКОЙ (Ren 01.12, как на сайте Variational) ═══
    Крипта — Infra, DeFi, AI, Meme по категориям CoinGecko (icons.json: cat, скрипт иконок раз в
    неделю); TradFi — по классу актива с сайта Variational (icons.json: cls); Pre-IPO —
    короткий ручной список. Пара без категории видна только во «Все». Пустые вкладки не рисуются. */
+var CT = 'all';
+function drawCt() {
+  var row = $('m-ct'); row.textContent = '';
+  if (!MKTS.some(isSwap)) { CT = 'all'; return; }
+  [['all', 'common.all'], ['perp', 'mkt.ct.perp'], ['swap', 'mkt.ct.swap']].forEach(function (x) {
+    var b = mk('button', 'chip hit' + (x[0] === CT ? ' on' : ''), T(x[1]));
+    b.dataset.ct = x[0]; b.onclick = function () { CT = x[0]; drawCt(); drawCats(); drawMkts(); };
+    row.appendChild(b);
+  });
+}
 var CAT = 'all', PRE_IPO = ['OPENAI', 'ANT', 'SPACEX'];
 var CAT_CRYPTO = ['infra', 'defi', 'ai', 'meme'], CAT_TRADFI = ['commod', 'equity', 'index', 'etf', 'fx', 'preipo'];
 var CLS_CAT = { metal: 'commod', oil: 'commod', equity: 'equity', index: 'index', etf: 'etf', fx: 'fx' };
@@ -1581,6 +1622,12 @@ var CAT_KEY = { all: 'common.all', infra: 'mkt.cat.infra', defi: 'mkt.cat.defi',
 var STARPATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
 function catsOf(m) {
   var t = String(m.underlying || short(m.symbol)).toUpperCase(), out = [];
+  if (isSwap(m)) {
+    var nm = String((pub(m) || {}).n || '').toLowerCase();
+    if (/dollar|euro|yen|pound|franc/.test(nm)) return ['fx'];
+    if (/gold|silver|oil|gas|copper|cocoa|heating|brent|wti|crude|platinum/.test(nm) || /^(XAU|XAG|UKOIL|USOIL|COCOA|COPP|GASOL|HOIL)/.test(t)) return ['commod'];
+    return ['index'];
+  }
   if (PRE_IPO.indexOf(t) >= 0) return ['preipo'];
   var c = ICONS && ICONS.cls && ICONS.cls[t];
   if (c && CLS_CAT[c]) out.push(CLS_CAT[c]);
@@ -1832,8 +1879,18 @@ function pendBad(long, mark, lv) {
     return T(long ? 'tpsl.bad_long' : 'tpsl.bad_short', { m: price(m, SYM) });
   return '';
 }
+/* SL дальше ликвидации (Ren 02.12): убыток по SL больше маржи — ликвидация наступит раньше стопа.
+   Цена ликвидации — от площадки (позиция) или оценка от плеча (до открытия: вход × (1 ∓ 1/плечо)). */
+function liqEst(entry, long, lev) { var e = num(entry), L = num(lev); return e && L ? e * (long ? 1 - 1 / L : 1 + 1 / L) : null; }
+function liqFirst(long, liq, sl, sym) {
+  var q = num(liq), v = num(sl);
+  if (q == null || v == null || !(v > 0)) return '';
+  return (long ? v <= q : v >= q) ? T('tpsl.liq_first', { p: price(q, sym) }) : '';
+}
 function pendPreview() {
   var m = curPrice(), lev = symLev(), size = m ? USD / m : null;
+  var slv = num(pxIn($('d-sl').value)), slLong = slv != null && m ? slv < m : true;
+  txt($('d-sl-warn'), m ? liqFirst(slLong, liqEst(m, slLong, lev), slv, SYM) : '');
   [['tp', 'd-tp-pv', 1], ['sl', 'd-sl-pv', -1]].forEach(function (x) {
     var l = num(pxIn($('d-' + x[0]).value)), s = '';
     if (m && l != null && l > 0 && l !== m) {
@@ -1948,38 +2005,47 @@ function drawPos() {
   /* Человек вводит TP или SL — карточки не пересобираются (раз в 3 с стёрли бы ввод). */
   var ae = document.activeElement;
   if (ae && ae.dataset && ae.dataset.tpsl && $('pos-list').contains(ae)) { drawAge(); return; }
-  var box = $('pos-list'); box.textContent = '';
+  var box = $('pos-list');
   var all = (BOOK && BOOK.positions) || [];
   var not = all.reduce(function (s, p) { return s + (num(p.notional_usd) || 0); }, 0);
   var pnl = all.reduce(function (s, p) { return s + (num(p.upnl_usd) || 0); }, 0);
   txt($('pos-n'), all.length); txt($('pos-not'), all.length ? money(not, 0) : '—');
   var pe = txt($('pos-pnl'), all.length ? signed(pnl) : '—'); pe.className = 'sumv ' + (all.length ? cls(pnl) : 'dim');
   var ps = all.filter(function (p) { return PF === 'all' || p.owner === PF; });
+  /* НА МЕСТЕ (Ren 02.12: на обновлении список прыгал вверх): набор карточек тот же — меняются
+     только числа в них; пересборка — когда сменился состав, размер, TP/SL или фильтр. */
+  var key = PF + '|' + ps.map(posSig).join('|');
+  if (key === POS_KEY && box.children.length) {
+    ps.forEach(function (p) { var c = POS_EL[p.symbol]; if (c) fillPosCard(c, p); });
+    finishPos(all); return;
+  }
+  var keepY = window.scrollY;
+  box.textContent = ''; POS_EL = {}; POS_KEY = key;
   if (!ps.length) box.appendChild(mk('div', 'empty', all.length ? T('pos.none_f') : T('pos.none')));
   ps.forEach(function (p) {
     p.leverage && (LEV[p.symbol] = p.leverage);
     var c = mk('div', 'pcard' + (p.owner === 'strategy' ? ' strat' : '')), head = mk('div', 'phead');
     head.appendChild(logo(mk('span', 'mono'), p.symbol));
     var mid = mk('div', 'mid'), tags = mk('div', 'tags');
-    tags.appendChild(mk('span', 'sym', short(p.symbol)));
+    tags.appendChild(mk('span', 'sym', symLabel(p.symbol)));
     tags.appendChild(mk('span', 'tag ' + (p.side === 'long' ? 'long' : 'short'), T(p.side === 'long' ? 'pos.long_tag' : 'pos.short_tag')));
     tags.appendChild(mk('span', 'tag ' + (p.owner === 'strategy' || p.owner === 'manual' ? p.owner : 'other'),
                         p.owner === 'strategy' ? T('own.strategy') : p.owner === 'manual' ? T('own.manual') : T('own.unknown')));
     mid.appendChild(tags);
-    mid.appendChild(mk('div', 'sub', qty(p.size) + ' ' + short(p.symbol) + ' · ' + money(p.notional_usd)));
+    var R = c._r = {};
+    R.sub = mid.appendChild(mk('div', 'sub'));
     head.appendChild(mid);
-    var basis = Math.abs(num(p.size) || 0) * (num(p.entry) || 0), u = num(p.upnl_usd);
-    var right = mk('div', 'ppnl ' + cls(u)); right.appendChild(mk('b', '', signed(u)));
-    if (basis > 0 && u != null) right.appendChild(mk('span', '', pct(u / basis * 100)));
+    var right = R.pnl = mk('div', 'ppnl'); R.pnlB = right.appendChild(mk('b')); R.pnlP = right.appendChild(mk('span'));
     head.appendChild(right); c.appendChild(head);
     var g = mk('div', 'pgrid');
-    [[T('pos.entry'), price(p.entry, p.symbol)], [T('pos.mark'), price(p.mark, p.symbol)], [T('pos.liq'), p.liquidation ? price(p.liquidation, p.symbol) : '—']].forEach(function (x) {
-      var d = mk('div'); d.appendChild(mk('div', 'dim', x[0])); d.appendChild(mk('b', '', x[1])); g.appendChild(d); });
+    [['entry', T('pos.entry')], ['mark', T('pos.mark')], ['liq', T('pos.liq')]].forEach(function (x) {
+      var d = mk('div'); d.appendChild(mk('div', 'dim', x[1])); R[x[0]] = d.appendChild(mk('b')); g.appendChild(d); });
     /* Плечо и фандинг — только если площадка их отдала в /v1/positions. */
-    if (p.leverage) { var d1 = mk('div'); d1.appendChild(mk('div', 'dim', T('pos.lev'))); d1.appendChild(mk('b', '', p.leverage + '×')); g.appendChild(d1); }
+    if (p.leverage) { var d1 = mk('div'); d1.appendChild(mk('div', 'dim', T('pos.lev'))); R.lev = d1.appendChild(mk('b')); g.appendChild(d1); }
     if (p.cum_funding != null && p.cum_funding !== '') { var d2 = mk('div'); d2.appendChild(mk('div', 'dim', T('pos.fund')));
-      d2.appendChild(mk('b', cls(p.cum_funding), signed(p.cum_funding))); g.appendChild(d2); }
+      R.fund = d2.appendChild(mk('b')); g.appendChild(d2); }
     c.appendChild(g);
+    fillPosCard(c, p); POS_EL[p.symbol] = c;
     if (p.owner === 'manual') {
       /* Ren 01.12 (§7): закрыть часть или целиком; TP — заявкой на площадке, SL — наш сторож. */
       var row = mk('div', 'closerow');
@@ -1996,6 +2062,24 @@ function drawPos() {
     var shb = mk('button', 'sharebtn hit', T('card.share')); shb.onclick = function () { openCard(posCard(p)); }; c.appendChild(shb);
     box.appendChild(c);
   });
+  if (window.scrollY !== keepY) window.scrollTo(0, keepY);
+  finishPos(all);
+}
+var POS_KEY = '', POS_EL = {};
+/* Что меняет СОСТАВ карточки (тогда пересборка); остальное — числа на месте. */
+function posSig(p) { return [p.symbol, p.side, p.owner, p.size, p.tp || '', p.sl || '', !!p.leverage,
+                             p.cum_funding != null && p.cum_funding !== ''].join(','); }
+function fillPosCard(c, p) {
+  var R = c._r, basis = Math.abs(num(p.size) || 0) * (num(p.entry) || 0), u = num(p.upnl_usd);
+  txt(R.sub, qty(p.size) + ' ' + short(p.symbol) + ' · ' + money(p.notional_usd));
+  R.pnl.className = 'ppnl ' + cls(u); txt(R.pnlB, signed(u));
+  txt(R.pnlP, basis > 0 && u != null ? pct(u / basis * 100) : '');
+  txt(R.entry, price(p.entry, p.symbol)); txt(R.mark, price(p.mark, p.symbol));
+  txt(R.liq, p.liquidation ? price(p.liquidation, p.symbol) : '—');
+  if (R.lev) txt(R.lev, p.leverage + '×');
+  if (R.fund) { txt(R.fund, signed(p.cum_funding)); R.fund.className = cls(p.cum_funding); }
+}
+function finishPos(all) {
   var mine = all.filter(function (p) { return p.owner === 'manual'; });
   $('b-closeall').style.display = mine.length && PF !== 'strategy' ? 'block' : 'none';
   drawPause();                            /* пауза площадки — строкой с отсчётом, вес — забота signer'а */
@@ -2048,7 +2132,9 @@ function tpslBox(p) {
   var pv = mk('div', 'prev'), pt = mk('span', 'up'), ps = mk('span', 'down');
   pv.appendChild(pt); pv.appendChild(ps); b.appendChild(pv);
   var lev = p.leverage || LEV[p.symbol];
-  function prev() { txt(pt, lvlLine(p.entry, p.size, lev, pxIn(tp.value))); txt(ps, lvlLine(p.entry, p.size, lev, pxIn(sl.value))); }
+  var lw = b.appendChild(mk('div', 'liqwarn'));
+  function prev() { txt(pt, lvlLine(p.entry, p.size, lev, pxIn(tp.value))); txt(ps, lvlLine(p.entry, p.size, lev, pxIn(sl.value)));
+    txt(lw, liqFirst(num(p.size) > 0, num(p.liquidation) || liqEst(p.entry, num(p.size) > 0, lev), pxIn(sl.value), p.symbol)); }
   prev();
   b.appendChild(mk('div', 'note', T('tpsl.note', { sl: dx(BOOK && BOOK.sl_note, '') || SL_NOTE })));
   return b;
@@ -2115,7 +2201,7 @@ $('b-closeall').onclick = function () {
   }
   $('gate').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'grid';
   setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000); icons();
-  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawCats(); drawMkts(true); drawMark(); } }).catch(function () {}); };
+  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawCt(); drawCats(); drawMkts(true); drawMark(); } }).catch(function () {}); };
   pairs(); setInterval(pairs, 600000);   /* пары тестнета — раз в 10 минут, цен signer не читает */
 })();
 </script>

@@ -123,6 +123,10 @@ section{display:none}section.on{display:block}
 .lev{font-size:11px;font-weight:700;color:var(--teal);background:rgba(132,203,205,.12);padding:2px 6px;border-radius:6px}
 .sub{font-size:12px;color:var(--dim);margin-top:3px}
 .mkt .px{text-align:right}
+.chips.cats{padding-top:0;gap:6px}.chips.cats:empty{display:none}
+.chips.cats .chip{height:30px;padding:0 11px;font-size:12px}
+.mstar{flex:none;width:36px;height:44px;margin:-8px -4px -8px -8px;display:flex;align-items:center;justify-content:center;color:#6F7A90}
+.mstar.on{color:#E2B35A}
 .mkt .px b{display:block;font-weight:700;font-size:15px}
 .mkt .px span{display:block;font-size:12px;font-weight:700;margin-top:4px}
 .empty{padding:28px 16px;text-align:center;color:var(--dim);font-size:14px}
@@ -365,6 +369,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <button class="chip hit on" data-k="all" data-t="common.all">Все</button><button class="chip hit" data-k="crypto" data-t="mkt.crypto">Крипта</button><button class="chip hit" data-k="tradfi" data-t="mkt.tradfi">TradFi</button>
     <button class="chip hit gold" data-k="fav"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="mkt.fav">Мои</span></button>
   </div>
+  <div class="chips cats" id="m-cat"></div>
   <div class="thead"><span data-t="mkt.pair">Пара</span><span class="sorts" id="m-sort"><button class="srt hit" data-s="p"><span data-t="mkt.s.price">цена</span><i class="arr"></i></button><button class="srt hit" data-s="c"><span data-t="mkt.s.ch">24 ч</span><i class="arr"></i></button><button class="srt hit" data-s="v"><span data-t="mkt.s.vol">объём</span><i class="arr"></i></button><button class="srt hit" data-s="oi"><span data-t="mkt.s.oi">OI</span><i class="arr"></i></button><button class="srt hit" data-s="f"><span data-t="mkt.s.fund">фандинг</span><i class="arr"></i></button></span></div>
   <div id="m-list"></div>
   <div class="foot" id="m-src"></div>
@@ -447,7 +452,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = 'a12d4ab3b4a8';
+var VERSION = 'c5f3a0c559a8';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -720,6 +725,17 @@ var L = {
   'pos.ca_kept': [' · позиций стратегии на месте: {n}', ' · strategy positions kept: {n}'],
   /* TP и SL */
   'tpsl.none': ['TP и SL не заданы', 'TP and SL not set'],
+  'mkt.cat.infra': ['Infra', 'Infra'],
+  'mkt.cat.defi': ['DeFi', 'DeFi'],
+  'mkt.cat.ai': ['AI', 'AI'],
+  'mkt.cat.meme': ['Meme', 'Meme'],
+  'mkt.cat.commod': ['Сырьё', 'Commodities'],
+  'mkt.cat.equity': ['Акции', 'Equities'],
+  'mkt.cat.index': ['Индексы', 'Indices'],
+  'mkt.cat.etf': ['ETF', 'ETF'],
+  'mkt.cat.fx': ['Валюты', 'FX'],
+  'mkt.cat.preipo': ['Pre-IPO', 'Pre-IPO'],
+  'mkt.fav_on': ['В избранное', 'Add to favorites'],
   'card.share': ['Поделиться', 'Share'],
   'card.title': ['Карточка PnL', 'PnL card'],
   'card.usd': ['Сумма в $', 'Amount in $'],
@@ -980,7 +996,7 @@ function drawPair() {
 }
 setInterval(function () { if (TAB === 't-trade') drawPair(); }, 1000);
 async function icons() {
-  try { var r = await fetch('icons.json', { cache: 'no-cache' }); if (r.ok) { ICONS = await r.json(); drawMkts(true); drawSrc(); drawPos(); drawPair(); } } catch (e) {}
+  try { var r = await fetch('icons.json', { cache: 'no-cache' }); if (r.ok) { ICONS = await r.json(); drawCats(); drawMkts(true); drawSrc(); drawPos(); drawPair(); } } catch (e) {}
 }
 
 /* ═══ ВХОД ═══ */
@@ -1452,8 +1468,8 @@ function who(o) { return o === 'strategy' ? T('own.strategy') : o === 'manual' ?
 
 /* ═══ РЫНКИ ═══ */
 document.querySelectorAll('#m-kind button').forEach(function (b) {
-  b.onclick = function () { KIND = b.dataset.k;
-    document.querySelectorAll('#m-kind button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawMkts(); };
+  b.onclick = function () { KIND = b.dataset.k; CAT = 'all';
+    document.querySelectorAll('#m-kind button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawCats(); drawMkts(); };
 });
 $('m-q').oninput = drawMkts;
 /* ═══ РЫНКИ КАК НА ДЕСКТОПЕ VARIATIONAL (ТЗ 30.11 §3) ═══
@@ -1518,6 +1534,7 @@ function drawMkts(soft) {
     if (m.status !== 'open') return false;
     if (q) return short(m.symbol).indexOf(q) >= 0;
     if (KIND === 'fav') return FAV.indexOf(m.symbol) >= 0;
+    if (CAT !== 'all' && catsOf(m).indexOf(CAT) < 0) return false;   /* пара без категории — только во «Все» */
     if (KIND === 'all') return true;
     return KIND === 'tradfi' ? isTradfi(m) : !isTradfi(m);
   });
@@ -1527,6 +1544,13 @@ function drawMkts(soft) {
     KIND === 'fav' && !q ? T('mkt.no_fav') : T('mkt.none')));
   rows.forEach(function (m) {
     var r = mk('button', 'mkt'), mid = mk('div', 'mid'), px = mk('div', 'px'), head = mk('div', 'tags');
+    /* звёздочка «в избранное» прямо в строке, как на сайте Variational; тап по ней пару не открывает */
+    var st = mk('span', 'mstar hit' + (FAV.indexOf(m.symbol) >= 0 ? ' on' : ''));
+    st.setAttribute('role', 'button'); st.setAttribute('aria-label', T('mkt.fav_on'));
+    st.appendChild(starEl(FAV.indexOf(m.symbol) >= 0));
+    st.onclick = function (e) { e.stopPropagation(); favToggle(m.symbol); var on = FAV.indexOf(m.symbol) >= 0;
+      st.classList.toggle('on', on); st.textContent = ''; st.appendChild(starEl(on)); };
+    r.appendChild(st);
     var lg = logo(mk('span', 'mono'), m.symbol);
     r.appendChild(lg);
     head.appendChild(mk('span', 'sym', short(m.symbol)));
@@ -1543,7 +1567,53 @@ function drawMkts(soft) {
   MROWS_KEY = mktSetKey();
   if (keepY != null) window.scrollTo(0, keepY);
 }
-function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, $('m-q').value.trim(), SORT, DIR, FAV.join()].join(':'); }
+function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, CAT, $('m-q').value.trim(), SORT, DIR, KIND === 'fav' ? FAV.join() : ''].join(':'); }
+/* ═══ КАТЕГОРИИ ВТОРОЙ СТРОКОЙ (Ren 01.12, как на сайте Variational) ═══
+   Крипта — Infra, DeFi, AI, Meme по категориям CoinGecko (icons.json: cat, скрипт иконок раз в
+   неделю); TradFi — по классу актива с сайта Variational (icons.json: cls); Pre-IPO —
+   короткий ручной список. Пара без категории видна только во «Все». Пустые вкладки не рисуются. */
+var CAT = 'all', PRE_IPO = ['OPENAI', 'ANT', 'SPACEX'];
+var CAT_CRYPTO = ['infra', 'defi', 'ai', 'meme'], CAT_TRADFI = ['commod', 'equity', 'index', 'etf', 'fx', 'preipo'];
+var CLS_CAT = { metal: 'commod', oil: 'commod', equity: 'equity', index: 'index', etf: 'etf', fx: 'fx' };
+var CAT_KEY = { all: 'common.all', infra: 'mkt.cat.infra', defi: 'mkt.cat.defi', ai: 'mkt.cat.ai', meme: 'mkt.cat.meme',
+                commod: 'mkt.cat.commod', equity: 'mkt.cat.equity', index: 'mkt.cat.index', etf: 'mkt.cat.etf',
+                fx: 'mkt.cat.fx', preipo: 'mkt.cat.preipo' };
+var STARPATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
+function catsOf(m) {
+  var t = String(m.underlying || short(m.symbol)).toUpperCase(), out = [];
+  if (PRE_IPO.indexOf(t) >= 0) return ['preipo'];
+  var c = ICONS && ICONS.cls && ICONS.cls[t];
+  if (c && CLS_CAT[c]) out.push(CLS_CAT[c]);
+  ((ICONS && ICONS.cat && ICONS.cat[t]) || []).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+  return out;
+}
+function drawCats() {
+  var row = $('m-cat'); row.textContent = '';
+  if (KIND === 'fav') { CAT = 'all'; return; }
+  var want = KIND === 'crypto' ? CAT_CRYPTO : KIND === 'tradfi' ? CAT_TRADFI : CAT_CRYPTO.concat(CAT_TRADFI);
+  var have = {};
+  MKTS.forEach(function (m) { if (m.status === 'open') catsOf(m).forEach(function (x) { have[x] = 1; }); });
+  var list = want.filter(function (x) { return have[x]; });
+  if (CAT !== 'all' && list.indexOf(CAT) < 0) CAT = 'all';
+  if (!list.length) return;
+  ['all'].concat(list).forEach(function (x) {
+    var b = mk('button', 'chip hit' + (x === CAT ? ' on' : ''), T(CAT_KEY[x]));
+    b.dataset.c = x; b.onclick = function () { CAT = x; drawCats(); drawMkts(); };
+    row.appendChild(b);
+  });
+}
+function starEl(on) {
+  var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  s.setAttribute('width', 18); s.setAttribute('height', 18); s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('fill', on ? 'currentColor' : 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', 1.8);
+  s.setAttribute('stroke-linejoin', 'round'); p.setAttribute('d', STARPATH); s.appendChild(p); return s;
+}
+function favToggle(sym) {
+  var i = FAV.indexOf(sym);
+  if (i >= 0) FAV.splice(i, 1); else FAV.push(sym);
+  store('vtrade.fav', JSON.stringify(FAV));
+  if (sym === SYM) drawStar();
+}
 
 /* ═══ СДЕЛКА: график, размер, Лонг/Шорт ═══ */
 var CHART = null, SERIES = null, MARKLINE = null, TF = '15m', USD = 500;
@@ -2045,11 +2115,11 @@ $('b-closeall').onclick = function () {
   }
   $('gate').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'grid';
   setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000); icons();
-  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawMkts(true); drawMark(); } }).catch(function () {}); };
+  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawCats(); drawMkts(true); drawMark(); } }).catch(function () {}); };
   pairs(); setInterval(pairs, 600000);   /* пары тестнета — раз в 10 минут, цен signer не читает */
 })();
 </script>
 </body>
 </html>
 
-<!-- icons:b60b6dfdb335 -->
+<!-- icons:b60b6dfdb335.18145157 -->

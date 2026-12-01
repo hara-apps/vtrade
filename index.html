@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A0E18">
-<title>Торговля · Variational</title>
+<title data-t="page.title">Торговля · Variational</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap">
@@ -112,6 +112,8 @@ section{display:none}section.on{display:block}
   letter-spacing:.06em;text-transform:uppercase;color:var(--dim2)}
 #m-list{padding:0 8px}
 .sorts{display:flex;gap:4px;text-transform:none;letter-spacing:0}.srt{height:28px;padding:0 9px;border-radius:14px;border:0;background:transparent;color:var(--dim2);font:inherit;font-size:11px;font-weight:700}.srt.on{background:var(--card);color:var(--text)}
+.srt .arr{display:none;width:0;height:0;margin-left:4px;vertical-align:middle;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor}
+.srt.on .arr{display:inline-block}.srt.on.asc .arr{border-top:0;border-bottom:5px solid currentColor}
 .mkt{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;border:0;background:transparent;text-align:left;min-height:62px}
 .mkt:active{background:var(--card)}
 .mono{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;
@@ -193,6 +195,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:11px;ba
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;font-size:12px}
 .pgrid b{display:block;font-weight:700;margin-top:3px}
 .closebtn{width:100%;height:44px;margin-top:14px;border-radius:14px;border:0;background:rgba(255,107,134,.16);color:var(--down-t);font-size:13px;font-weight:800}
+.closerow{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin-top:14px}.closerow .closebtn{margin-top:0}
+.tpsl{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:12px;color:var(--soft)}
+.tpsl .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.tpsl input{height:40px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
+.tpsl .go{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:800}
+.tpsl .note{margin-top:6px;font-size:11px;color:var(--dim)}
 .lock{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(132,203,205,.08);
   font-size:12px;color:var(--teal-t)}
 .wide-red{width:calc(100% - 32px);margin:14px 16px 0;height:48px;border-radius:16px;border:1px solid rgba(255,107,134,.4);
@@ -237,54 +245,54 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <section id="t-port">
   <div class="top">
-    <div class="brand"><img class="vlogo" alt="Variational" src="data:image/png;base64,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"><span class="h1">Торговля</span></div>
-    <span class="pill"><i class="dot"></i>Variational · тестнет</span>
+    <div class="brand"><img class="vlogo" alt="Variational" src="data:image/png;base64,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"><span class="h1" data-t="port.title">Торговля</span></div>
+    <span class="pill"><i class="dot"></i><span data-t="common.venue">Variational · тестнет</span></span>
   </div>
   <div class="eq">
-    <div class="row" style="position:relative"><span class="eq-l">Equity</span><span class="badge" id="p-up" style="display:none"></span></div>
+    <div class="row" style="position:relative"><span class="eq-l" data-t="port.equity">Equity</span><span class="badge" id="p-up" style="display:none"></span></div>
     <div class="eq-v" id="p-eq">—</div>
-    <div class="bar" title="занято маржой: equity минус доступно"><i id="p-bar"></i></div>
-    <div class="row eq-s"><span>Доступно <b id="p-av">—</b></span><span>Поддерж. маржа <b id="p-mm">—</b></span></div>
+    <div class="bar" title="занято маржой: equity минус доступно" data-t-title="port.bar_title"><i id="p-bar"></i></div>
+    <div class="row eq-s"><span><span data-t="port.avail">Доступно</span> <b id="p-av">—</b></span><span><span data-t="port.mm">Поддерж. маржа</span> <b id="p-mm">—</b></span></div>
   </div>
   <div class="foot" id="p-pause" aria-live="polite"></div>
-  <div style="padding:6px 16px 0"><button class="chip hit" id="b-reconnect" style="display:none">Подключить новый прокси</button></div>
+  <div style="padding:6px 16px 0"><button class="chip hit" id="b-reconnect" style="display:none" data-t="port.reconnect">Подключить новый прокси</button></div>
   <div class="tiles">
-    <button class="tile" id="b-topos"><span class="ico gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2B35A" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span>Позиции</button>
-    <button class="tile" id="b-hist"><span class="ico teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#84CBCD" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>История</button>
-    <button class="tile" id="b-totrade"><span class="ico acc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7A0F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg></span>Сделка</button>
+    <button class="tile" id="b-topos"><span class="ico gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2B35A" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span><span data-t="nav.pos">Позиции</span></button>
+    <button class="tile" id="b-hist"><span class="ico teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#84CBCD" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span><span data-t="hist.title">История</span></button>
+    <button class="tile" id="b-totrade"><span class="ico acc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7A0F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg></span><span data-t="nav.trade">Сделка</span></button>
   </div>
   <div class="card" id="p-strat">
     <div class="row">
       <div style="display:flex;align-items:center;gap:10px;min-width:0">
         <span class="sq off" id="ps-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
-        <div style="min-width:0"><div style="font-weight:700;font-size:15px">Тест-стратегия</div><div class="lbl" id="ps-st" style="margin-top:2px">—</div></div>
+        <div style="min-width:0"><div style="font-weight:700;font-size:15px" data-t="strat.title">Тест-стратегия</div><div class="lbl" id="ps-st" style="margin-top:2px">—</div></div>
       </div>
-      <button class="ghost-red" id="b-stop" style="display:none">Стоп</button>
-      <button class="ghost-green" id="b-start" style="display:none">Запуск</button>
+      <button class="ghost-red" id="b-stop" style="display:none" data-t="strat.stop">Стоп</button>
+      <button class="ghost-green" id="b-start" style="display:none" data-t="strat.start">Запуск</button>
     </div>
     <div class="g3" style="margin-top:14px">
-      <div class="cell"><div class="lbl">Оборот</div><div class="val" id="ps-turn">—</div></div>
-      <div class="cell"><div class="lbl">PnL</div><div class="val" id="ps-pnl">—</div></div>
-      <div class="cell"><div class="lbl">Позиций</div><div class="val" id="ps-n">—</div></div>
+      <div class="cell"><div class="lbl" data-t="strat.turnover">Оборот</div><div class="val" id="ps-turn">—</div></div>
+      <div class="cell"><div class="lbl" data-t="common.pnl">PnL</div><div class="val" id="ps-pnl">—</div></div>
+      <div class="cell"><div class="lbl" data-t="strat.npos">Позиций</div><div class="val" id="ps-n">—</div></div>
     </div>
     <div class="snote" id="ps-note" style="display:none"></div>
   </div>
   <div class="card g2" style="padding:14px 16px">
-    <div><div class="lbl">PnL за день</div><div class="val" id="p-day">—</div></div>
-    <div><div class="lbl">PnL за неделю</div><div class="val" id="p-week">—</div></div>
+    <div><div class="lbl" data-t="port.pnl_day">PnL за день</div><div class="val" id="p-day">—</div></div>
+    <div><div class="lbl" data-t="port.pnl_week">PnL за неделю</div><div class="val" id="p-week">—</div></div>
   </div>
-  <div class="foot" id="p-note">По снимкам equity: пополнения и выводы входят в разность.</div>
+  <div class="foot" id="p-note" data-t="port.note0">По снимкам equity: пополнения и выводы входят в разность.</div>
 </section>
 
 <section id="t-mkt">
-  <div class="top"><span class="h1">Рынки</span><span class="topsub">Variational · тестнет</span></div>
+  <div class="top"><span class="h1" data-t="nav.mkt">Рынки</span><span class="topsub" data-t="common.venue">Variational · тестнет</span></div>
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
-    <input type="text" id="m-q" placeholder="BTC, XAU, TSLA…" autocomplete="off" aria-label="Поиск пары"></label>
+    <input type="text" id="m-q" placeholder="BTC, XAU, TSLA…" autocomplete="off" aria-label="Поиск пары" data-t-aria="mkt.search"></label>
   <div class="chips" id="m-kind">
-    <button class="chip hit on" data-k="all">Все</button><button class="chip hit" data-k="crypto">Крипта</button><button class="chip hit" data-k="tradfi">TradFi</button>
-    <button class="chip hit gold" data-k="fav"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Мои</button>
+    <button class="chip hit on" data-k="all" data-t="common.all">Все</button><button class="chip hit" data-k="crypto" data-t="mkt.crypto">Крипта</button><button class="chip hit" data-k="tradfi" data-t="mkt.tradfi">TradFi</button>
+    <button class="chip hit gold" data-k="fav"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="mkt.fav">Мои</span></button>
   </div>
-  <div class="thead"><span>Пара</span><span class="sorts" id="m-sort"><button class="srt hit" data-s="v">объём</button><button class="srt hit" data-s="c">24 ч</button><button class="srt hit" data-s="oi">OI</button><button class="srt hit" data-s="f">фандинг</button></span></div>
+  <div class="thead"><span data-t="mkt.pair">Пара</span><span class="sorts" id="m-sort"><button class="srt hit" data-s="p"><span data-t="mkt.s.price">цена</span><i class="arr"></i></button><button class="srt hit" data-s="c"><span data-t="mkt.s.ch">24 ч</span><i class="arr"></i></button><button class="srt hit" data-s="v"><span data-t="mkt.s.vol">объём</span><i class="arr"></i></button><button class="srt hit" data-s="oi"><span data-t="mkt.s.oi">OI</span><i class="arr"></i></button><button class="srt hit" data-s="f"><span data-t="mkt.s.fund">фандинг</span><i class="arr"></i></button></span></div>
   <div id="m-list"></div>
   <div class="foot" id="m-src"></div>
 </section>
@@ -296,58 +304,58 @@ nav button.on{color:var(--acc-t);font-weight:700}
       <span style="min-width:0"><span class="pair"><span id="d-sym">BTC-PERP</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></span>
         <span class="sub" id="d-kind" style="display:block;margin-top:2px"></span></span>
     </button>
-    <button class="starbtn" id="d-star" aria-label="В мои пары"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6F7A90" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+    <button class="starbtn" id="d-star" aria-label="В мои пары" data-t-aria="trade.fav_add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6F7A90" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
     <div class="pxbig"><b id="d-mark"></b><span id="d-ch"></span></div>
   </div>
   <div class="pstrip" id="d-strip"></div>
   <div class="tfrow" id="d-tf">
-    <button class="tf hit" data-tf="5m">5м</button><button class="tf hit on" data-tf="15m">15м</button>
-    <button class="tf hit" data-tf="1h">1ч</button><button class="tf hit" data-tf="4h">4ч</button>
+    <button class="tf hit" data-tf="5m" data-t="tf.5m">5м</button><button class="tf hit on" data-tf="15m" data-t="tf.15m">15м</button>
+    <button class="tf hit" data-tf="1h" data-t="tf.1h">1ч</button><button class="tf hit" data-tf="4h" data-t="tf.4h">4ч</button>
     <span id="d-idx"></span>
   </div>
   <div class="cmp" id="d-cmp" style="display:none"></div>
   <div class="chartbox"><div id="chart"></div><div id="src"></div></div>
   <div class="card" style="margin-top:12px;padding:14px 16px">
-    <div class="row"><span class="lbl" style="font-weight:600">Размер</span><span class="lbl" id="d-units"></span></div>
-    <label class="usd"><span>$</span><input type="text" id="d-usd" inputmode="decimal" value="500" aria-label="Размер, $"></label>
-    <input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком">
+    <div class="row"><span class="lbl" style="font-weight:600" data-t="trade.size">Размер</span><span class="lbl" id="d-units"></span></div>
+    <label class="usd"><span>$</span><input type="text" id="d-usd" inputmode="decimal" value="500" aria-label="Размер, $" data-t-aria="trade.size_usd"></label>
+    <input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком" data-t-aria="trade.size_slider">
     <div class="presets" id="d-pre">
       <button class="pre hit" data-u="100">$100</button><button class="pre hit on" data-u="500">$500</button>
       <button class="pre hit" data-u="1000">$1 000</button><button class="pre hit" data-u="5000">$5 000</button>
     </div>
   </div>
   <div class="g3 mini3">
-    <div class="cell"><span class="dim">Маржа</span><b id="d-margin">—</b></div>
-    <div class="cell"><span class="dim">Проскальз.</span><b>до 1 %</b></div>
-    <div class="cell"><span class="dim">Комиссия</span><b class="up">$0</b></div>
+    <div class="cell"><span class="dim" data-t="trade.margin">Маржа</span><b id="d-margin">—</b></div>
+    <div class="cell"><span class="dim" data-t="trade.slip">Проскальз.</span><b data-t="trade.slip_v">до 1 %</b></div>
+    <div class="cell"><span class="dim" data-t="trade.fee">Комиссия</span><b class="up">$0</b></div>
   </div>
   <div class="tstat" id="d-stat" aria-live="polite"></div>
-  <div class="ls"><button class="long" id="b-long">Лонг<small>рост цены</small></button><button class="short" id="b-short">Шорт<small>падение цены</small></button></div>
-  <label class="confirm"><input type="checkbox" id="d-confirm"><span>Подтверждать сделки карточкой</span></label>
+  <div class="ls"><button class="long" id="b-long"><span data-t="trade.long">Лонг</span><small data-t="trade.long_sub">рост цены</small></button><button class="short" id="b-short"><span data-t="trade.short">Шорт</span><small data-t="trade.short_sub">падение цены</small></button></div>
+  <label class="confirm"><input type="checkbox" id="d-confirm"><span data-t="trade.confirm">Подтверждать сделки карточкой</span></label>
 </section>
 
 <section id="t-pos">
-  <div class="top"><span class="h1">Позиции</span><span class="topsub" id="pos-age"></span></div>
+  <div class="top"><span class="h1" data-t="nav.pos">Позиции</span><span class="topsub" id="pos-age"></span></div>
   <div class="card g3" style="margin-top:0">
-    <div><div class="lbl">Открыто</div><div class="sumv" id="pos-n">—</div></div>
-    <div><div class="lbl">Номинал</div><div class="sumv" id="pos-not">—</div></div>
-    <div><div class="lbl">PnL</div><div class="sumv" id="pos-pnl">—</div></div>
+    <div><div class="lbl" data-t="pos.open">Открыто</div><div class="sumv" id="pos-n">—</div></div>
+    <div><div class="lbl" data-t="pos.notional">Номинал</div><div class="sumv" id="pos-not">—</div></div>
+    <div><div class="lbl" data-t="common.pnl">PnL</div><div class="sumv" id="pos-pnl">—</div></div>
   </div>
   <div class="chips" id="pos-f" style="padding-bottom:4px">
-    <button class="chip hit on" data-f="all">Все</button><button class="chip hit" data-f="manual">Мои ручные</button><button class="chip hit" data-f="strategy">Стратегия</button>
+    <button class="chip hit on" data-f="all" data-t="common.all">Все</button><button class="chip hit" data-f="manual" data-t="pos.f.manual">Мои ручные</button><button class="chip hit" data-f="strategy" data-t="pos.f.strategy">Стратегия</button>
   </div>
   <div class="tstat" id="pos-stat" aria-live="polite"></div>
   <div id="pos-list"></div>
-  <button id="b-closeall" class="wide-red" style="display:none">Закрыть все мои ручные</button>
+  <button id="b-closeall" class="wide-red" style="display:none" data-t="pos.closeall">Закрыть все мои ручные</button>
   <div class="foot" id="pos-note"></div>
 </section>
 </main>
 
 <nav id="nav" style="display:none">
-  <button data-t="t-port" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M3 10h18"/></svg>Портфель</button>
-  <button data-t="t-mkt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Рынки</button>
-  <button data-t="t-trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg>Сделка</button>
-  <button data-t="t-pos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg>Позиции</button>
+  <button data-tab="t-port" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M3 10h18"/></svg><span data-t="nav.port">Портфель</span></button>
+  <button data-tab="t-mkt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span data-t="nav.mkt">Рынки</span></button>
+  <button data-tab="t-trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg><span data-t="nav.trade">Сделка</span></button>
+  <button data-tab="t-pos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg><span data-t="nav.pos">Позиции</span></button>
 </nav>
 
 <div class="sheet" id="sheet"><div class="in" id="sheet-in"></div></div>
@@ -355,11 +363,374 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '1c05971f198e';
+var VERSION = '9d95caf1e6af';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
 function qp(n) { try { return new URLSearchParams(location.search).get(n) || ''; } catch (e) { return ''; } }
+/* ═══ ЯЗЫК (ТЗ Ren 01.12) ═══
+   Язык — из настроек человека в боте: бот кладёт его в ссылку (&lang=en); нет параметра —
+   русский. Тексты — словарём ключ -> [ru, en], как T(key, lang) в боте, без веток в коде;
+   русская версия байт-в-байт прежняя. Статический текст HTML — атрибутами data-t (текст),
+   data-t-ph, data-t-aria, data-t-title; их расставляет applyT() при старте. Отказы signer'а
+   и приёмника приходят кодом (rule, args.kind, args) — текст подставляет errText(). */
+var LANG = qp('lang') === 'en' ? 'en' : 'ru';
+var L = {
+  /* общее */
+  'page.title': ['Торговля · Variational', 'Trading · Variational'],
+  'fmt.locale': ['ru-RU', 'en-US'],
+  'fmt.utc': ['{d}.{m}, {H}:{M} UTC', '{m}/{d}, {H}:{M} UTC'],
+  'unit.s': ['{n} с', '{n} s'],
+  'common.venue': ['Variational · тестнет', 'Variational · testnet'],
+  'common.all': ['Все', 'All'],
+  'common.pnl': ['PnL', 'PnL'],
+  'common.cancel': ['Отмена', 'Cancel'],
+  'common.close': ['Закрыть', 'Close'],
+  'common.not_done': ['не выполнено', 'not done'],
+  'common.ago': ['обновлено {n} с назад', 'updated {n} s ago'],
+  'common.just_now': ['обновлено только что', 'updated just now'],
+  'common.see_bot': ['подробности в боте', 'details in the bot'],
+  'nav.port': ['Портфель', 'Portfolio'],
+  'nav.mkt': ['Рынки', 'Markets'],
+  'nav.trade': ['Сделка', 'Trade'],
+  'nav.pos': ['Позиции', 'Positions'],
+  /* вход */
+  'gate.no_intake': ['Страница открыта без адреса приёмника. Откройте «Торговлю» из бота.',
+                     'The page was opened without the intake address. Open Trading from the bot.'],
+  'gate.no_api': ['Страница открыта без адреса бота. Откройте её из бота.',
+                  'The page was opened without the bot address. Open it from the bot.'],
+  'gate.open_from_bot': ['Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере».',
+                         'Open Trading from the bot: in Telegram with the “Trading” button, in a browser with the “Open in browser” link.'],
+  'gate.open_from_bot_link': ['Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере» (действует 10 минут, один раз).',
+                              'Open Trading from the bot: in Telegram with the “Trading” button, in a browser with the “Open in browser” link (valid for 10 minutes, once).'],
+  'gate.login_failed': ['вход по ссылке не удался', 'link login failed'],
+  /* портфель */
+  'port.title': ['Торговля', 'Trading'],
+  'port.equity': ['Equity', 'Equity'],
+  'port.bar_title': ['занято маржой: equity минус доступно', 'used as margin: equity minus available'],
+  'port.avail': ['Доступно', 'Available'],
+  'port.mm': ['Поддерж. маржа', 'Maint. margin'],
+  'port.reconnect': ['Подключить новый прокси', 'Connect a new proxy'],
+  'port.now': ['{v} сейчас', '{v} now'],
+  'port.pnl_day': ['PnL за день', 'PnL today'],
+  'port.pnl_week': ['PnL за неделю', 'PnL this week'],
+  'port.accum': ['копится', 'accumulating'],
+  'port.since': ['с {d}', 'since {d}'],
+  'port.note0': ['По снимкам equity: пополнения и выводы входят в разность.',
+                 'From equity snapshots: deposits and withdrawals are included in the difference.'],
+  'port.note': ['PnL за период — по снимкам equity: пополнения и выводы входят в разность.',
+                'Period PnL is from equity snapshots: deposits and withdrawals are included in the difference.'],
+  'port.journal': [' Журнал с {d}.', ' Log since {d}.'],
+  /* тест-стратегия */
+  'strat.title': ['Тест-стратегия', 'Test strategy'],
+  'strat.stop': ['Стоп', 'Stop'],
+  'strat.start': ['Запуск', 'Start'],
+  'strat.turnover': ['Оборот', 'Turnover'],
+  'strat.npos': ['Позиций', 'Positions'],
+  'strat.unread': ['состояние не прочитано', 'state not read'],
+  'strat.stopping': ['останавливается: закрывает свои позиции', 'stopping: closing its positions'],
+  'strat.running': ['работает', 'running'],
+  'strat.since': [' с {t}', ' since {t}'],
+  'strat.stopped_at': ['остановилась {t}', 'stopped {t}'],
+  'strat.exit_note': ['{what}. Что делать: {todo}.', '{what}. What to do: {todo}.'],
+  'strat.idle': ['не запущена', 'not running'],
+  'strat.first_in': [' · первый вход через ~{n} мин', ' · first entry in ~{n} min'],
+  'strat.stop_note': ['Стоп: {why}', 'Stop: {why}'],
+  'strat.clean': ['После остановки своих позиций 0 — проверено чтением площадки.',
+                  'After the stop it has 0 positions: checked by reading the venue.'],
+  'strat.last_err': ['Последняя ошибка: {why}', 'Last error: {why}'],
+  'strat.zero_title': ['на счёте ноль — пополните счёт на тестнете', 'zero balance: fund the testnet account'],
+  'strat.not_started': ['Не запущена', 'Not started'],
+  'strat.not_stopped': ['Не остановлена', 'Not stopped'],
+  'strat.started': ['Тест-стратегия запущена: первый вход в ближайшие 10 минут', 'Test strategy started: first entry within 10 minutes'],
+  'strat.stopping_toast': ['Тест-стратегия останавливается: закрывает свои позиции', 'Test strategy is stopping: closing its positions'],
+  'strat.start_q': ['Запустить тест-стратегию?', 'Start the test strategy?'],
+  'strat.start_desc': ['Стратегия сама открывает и закрывает позиции на этом счёте: размер от депозита, стоп по просадке. Пары с вашими ручными позициями пропускает. Первый вход — в ближайшие 10 минут.',
+                       'The strategy opens and closes positions on this account by itself: size from the deposit, stop on drawdown. Pairs with your manual positions are skipped. First entry within 10 minutes.'],
+  'strat.eq_now': ['Equity сейчас', 'Equity now'],
+  'strat.prev_stop': ['Прошлый стоп', 'Previous stop'],
+  'strat.prev_stop_v': ['будет снят', 'will be cleared'],
+  'strat.stop_how_k': ['Остановить', 'Stop'],
+  'strat.stop_how': ['кнопкой «Стоп»', 'with the “Stop” button'],
+  'strat.start_btn': ['Запустить', 'Start'],
+  'strat.stop_q': ['Остановить тест-стратегию?', 'Stop the test strategy?'],
+  'strat.stop_desc': ['Она закроет свои позиции рыночными заявками (это может занять до 25 минут) и остановится. Ваши ручные позиции не тронет.',
+                      'It will close its positions with market orders (this can take up to 25 minutes) and stop. Your manual positions stay untouched.'],
+  'strat.own_pos': ['Своих позиций', 'Its positions'],
+  'strat.pnl_since': ['PnL с запуска', 'PnL since start'],
+  'strat.stop_btn': ['Остановить', 'Stop'],
+  /* причины остановки — те же, что у бота (perp/vapi_ui.exit_text) */
+  'exit.button': ['остановлена кнопкой, свои позиции закрыты', 'stopped with the button, its positions closed'],
+  'exit.button_do': ['запустить снова — «Запуск»', 'start again: “Start”'],
+  'exit.dd': ['сработал стоп прогона: просадка дошла до предела ({why})', 'run stop triggered: drawdown reached the limit ({why})'],
+  'exit.dd_do': ['решение за вами: «Запуск» начнёт новый прогон от текущей equity', 'your call: “Start” begins a new run from the current equity'],
+  'exit.err': ['ошибка: {why}; свои позиции закрыты', 'error: {why}; its positions closed'],
+  'exit.no_desc': ['без описания', 'no description'],
+  'exit.err_do': ['можно «Запуск» снова; повторится — напишите в бот', 'you can “Start” again; if it repeats, write to the bot'],
+  'exit.not_clean': ['встала, а закрытие своих позиций НЕ подтверждено: {why}', 'stopped, but closing its positions is NOT confirmed: {why}'],
+  'exit.not_clean_do': ['проверьте позиции; «Запуск» подхватит свои', 'check positions; “Start” will pick up its own'],
+  'exit.refused': ['не запустилась: {why}', 'did not start: {why}'],
+  'exit.refused_key_do': ['в боте: «Подключить», прокси и ключ', 'in the bot: “Connect”, proxy and key'],
+  'exit.zero': ['не запустилась: на счёте ноль', 'did not start: zero balance'],
+  'exit.zero_do': ['пополните счёт на тестнете и нажмите «Запуск»', 'fund the testnet account and press “Start”'],
+  'exit.refused_do': ['попробуйте «Запуск» через пару минут', 'try “Start” in a couple of minutes'],
+  'exit.ended': ['прогон окончен', 'run finished'],
+  'exit.ended_do': ['«Запуск» начнёт новый', '“Start” begins a new one'],
+  /* история */
+  'hist.title': ['История', 'History'],
+  'hist.loading': ['Читаю историю…', 'Loading history…'],
+  'hist.unread': ['не прочитана', 'not read'],
+  'hist.no_fills': ['Исполнений нет.', 'No fills.'],
+  'hist.buy': ['Покупка {s}', 'Buy {s}'],
+  'hist.sell': ['Продажа {s}', 'Sell {s}'],
+  'hist.at': ['{q} по {p}', '{q} at {p}'],
+  'hist.orders_unread': ['Заявки не прочитаны: {why}', 'Orders not read: {why}'],
+  'hist.no_answer': ['нет ответа', 'no answer'],
+  'hist.no_orders': ['Заявок нет.', 'No orders.'],
+  'hist.market': ['рыночная', 'market'],
+  'hist.limit': ['лимитная', 'limit'],
+  'hist.trig': [' по {x}', ' by {x}'],
+  'hist.px': [' по {x}', ' at {x}'],
+  'hist.reduce': [' · на уменьшение', ' · reduce only'],
+  'hist.fills': ['Исполнения', 'Fills'],
+  'hist.orders': ['Заявки', 'Orders'],
+  'st.filled': ['исполнена', 'filled'],
+  'st.canceled': ['отменена', 'canceled'],
+  'st.rejected': ['отклонена', 'rejected'],
+  'st.open': ['ждёт цену', 'waiting for price'],
+  'st.queued': ['в очереди', 'queued'],
+  'st.expired': ['истекла', 'expired'],
+  'own.strategy': ['стратегия', 'strategy'],
+  'own.manual': ['ручная', 'manual'],
+  'own.other': ['другая', 'other'],
+  'own.unknown': ['хозяин не прочитан', 'owner not read'],
+  /* рынки */
+  'mkt.search': ['Поиск пары', 'Search pair'],
+  'mkt.crypto': ['Крипта', 'Crypto'],
+  'mkt.tradfi': ['TradFi', 'TradFi'],
+  'mkt.fav': ['Мои', 'Favorites'],
+  'mkt.pair': ['Пара', 'Pair'],
+  'mkt.s.price': ['цена', 'price'],
+  'mkt.s.ch': ['24 ч', '24h'],
+  'mkt.s.vol': ['объём', 'volume'],
+  'mkt.s.oi': ['OI', 'OI'],
+  'mkt.s.fund': ['фандинг', 'funding'],
+  'mkt.crypto_l': ['крипта', 'crypto'],
+  'mkt.vol': ['об. {v}', 'vol {v}'],
+  'mkt.fund': ['фанд. {v}', 'fund. {v}'],
+  'mkt.prices_down': ['цены временно недоступны', 'prices temporarily unavailable'],
+  'mkt.loading': ['Загружаю рынки…', 'Loading markets…'],
+  'mkt.no_fav': ['Своих пар пока нет: отметьте звёздочкой на экране сделки.', 'No favorites yet: star a pair on the trade screen.'],
+  'mkt.none': ['Ничего не нашлось.', 'Nothing found.'],
+  /* источники (подписи Worker'а; ru — его строка как есть, en — эти) */
+  'src.market': ['рыночные данные: Variational (мейннет)', 'market data: Variational (mainnet)'],
+  'src.ch24': ['изм. 24 ч: Hyperliquid (крипта), Yahoo Finance (TradFi)', '24h change: Hyperliquid (crypto), Yahoo Finance (TradFi)'],
+  'src.icons': ['иконки: CoinGecko, Variational', 'icons: CoinGecko, Variational'],
+  'src.c.hyperliquid': ['Свечи: Hyperliquid, перп {code} (не Variational) · линия: mark Variational',
+                        'Candles: Hyperliquid, {code} perp (not Variational) · line: mark Variational'],
+  'src.c.yahoo': ['Свечи: Yahoo Finance, {code}, задержка до 15 мин · линия: mark Variational',
+                  'Candles: Yahoo Finance, {code}, up to 15 min delay · line: mark Variational'],
+  /* сделка */
+  'pair.vol': ['об. 24 ч {v}', 'vol 24h {v}'],
+  'pair.fund': ['фандинг {v} год.', 'funding {v} APR'],
+  'pair.next_fund': ['списание через {t}', 'next in {t}'],
+  'tf.5m': ['5м', '5m'],
+  'tf.15m': ['15м', '15m'],
+  'tf.1h': ['1ч', '1h'],
+  'tf.4h': ['4ч', '4h'],
+  'trade.fav_add': ['В мои пары', 'Add to favorites'],
+  'trade.size': ['Размер', 'Size'],
+  'trade.size_usd': ['Размер, $', 'Size, $'],
+  'trade.size_slider': ['Размер ползунком', 'Size slider'],
+  'trade.margin': ['Маржа', 'Margin'],
+  'trade.slip': ['Проскальз.', 'Slippage'],
+  'trade.slip_v': ['до 1 %', 'up to 1 %'],
+  'trade.fee': ['Комиссия', 'Fee'],
+  'trade.long': ['Лонг', 'Long'],
+  'trade.long_sub': ['рост цены', 'price goes up'],
+  'trade.short': ['Шорт', 'Short'],
+  'trade.short_sub': ['падение цены', 'price goes down'],
+  'trade.confirm': ['Подтверждать сделки карточкой', 'Confirm trades with a card'],
+  'chart.nolib': ['График не загрузился (библиотека недоступна).', 'The chart did not load (library unavailable).'],
+  'chart.nocandles': ['Свечей по {s} нет у опорного источника ({why}). Цена Variational — справа вверху.',
+                      'No {s} candles at the reference source ({why}). The Variational price is at the top right.'],
+  'chart.mark_t': ['mark Variational', 'mark Variational'],
+  'chart.mark_main': ['Variational (мейннет)', 'Variational (mainnet)'],
+  'trade.index': ['индекс {p}', 'index {p}'],
+  'trade.mark_test': ['mark тестнета', 'testnet mark'],
+  'trade.mainnet_px': ['цена мейннета', 'mainnet price'],
+  'trade.cmp': ['тестнет {a} · мейннет {b} · {d}', 'testnet {a} · mainnet {b} · {d}'],
+  'trade.lev': ['плечо {x}×', '{x}× leverage'],
+  'trade.lev_max': ['плечо до {x}×', 'up to {x}× leverage'],
+  'trade.nofee': [' · без комиссии', ' · no fees'],
+  'trade.fav_off': ['{s} убрана из «Мои»', '{s} removed from Favorites'],
+  'trade.fav_on': ['{s} добавлена в «Мои»', '{s} added to Favorites'],
+  'tm.acc': ['принята за {t}', 'accepted in {t}'],
+  'tm.pos': [' · позиция за {t}', ' · position in {t}'],
+  'tm.signer': ['\nsigner: до заявки {prep} мс ({net}), заявка {order} мс, новых соединений {conns}',
+                '\nsigner: {prep} ms before the order ({net}), order {order} ms, new connections {conns}'],
+  'tm.net': ['чтений сети {n}', '{n} network reads'],
+  'tm.cache': ['всё из кэша', 'all from cache'],
+  'trade.acc_note': ['Заявка принята · {note}', 'Order accepted · {note}'],
+  'trade.done_long': ['Лонг {s}: {q} по {p}', 'Long {s}: {q} at {p}'],
+  'trade.done_short': ['Шорт {s}: {q} по {p}', 'Short {s}: {q} at {p}'],
+  'trade.opened': ['{s}: позиция открыта', '{s}: position opened'],
+  'trade.closed': ['{s}: позиция закрыта', '{s}: position closed'],
+  'trade.later': ['Заявка принята, позиция пока не видна: она появится в «Позициях», итог — в «Истории».',
+                  'Order accepted, the position is not visible yet: it will appear in Positions, the result in History.'],
+  'trade.send_long': ['Лонг {s} на {u}: отправляю…', 'Long {s} for {u}: sending…'],
+  'trade.send_short': ['Шорт {s} на {u}: отправляю…', 'Short {s} for {u}: sending…'],
+  'trade.not_opened': ['Сделка не открыта: {why}', 'Trade not opened: {why}'],
+  'trade.dup': ['Эта сделка уже отправлена', 'This trade was already sent'],
+  'trade.accepted': ['Заявка принята', 'Order accepted'],
+  'trade.executing': [' · исполняется…', ' · executing…'],
+  'trade.card_fail': ['карточка не собралась', 'could not build the card'],
+  'trade.confirm_t': ['Подтвердите сделку', 'Confirm the trade'],
+  'trade.confirm_s': ['Рыночная заявка: исполнится по цене площадки в пределах проскальзывания.',
+                      'Market order: fills at the venue price within the slippage.'],
+  'trade.side': ['Сторона', 'Side'],
+  'trade.cur_mark': ['Текущая mark', 'Current mark'],
+  'trade.slippage': ['Проскальзывание', 'Slippage'],
+  'trade.upto': ['до {v} %', 'up to {v} %'],
+  'trade.margin_est': ['Оценка маржи', 'Margin estimate'],
+  'trade.margin_at': ['{m} при плече {x}×', '{m} at {x}× leverage'],
+  'trade.confirm_btn': ['Подтвердить', 'Confirm'],
+  /* позиции */
+  'pos.open': ['Открыто', 'Open'],
+  'pos.notional': ['Номинал', 'Notional'],
+  'pos.f.manual': ['Мои ручные', 'My manual'],
+  'pos.f.strategy': ['Стратегия', 'Strategy'],
+  'pos.closeall': ['Закрыть все мои ручные', 'Close all my manual'],
+  'pos.none_f': ['В этом фильтре позиций нет.', 'No positions in this filter.'],
+  'pos.none': ['Позиций нет.', 'No positions.'],
+  'pos.long_tag': ['ЛОНГ', 'LONG'],
+  'pos.short_tag': ['ШОРТ', 'SHORT'],
+  'pos.entry': ['Вход', 'Entry'],
+  'pos.mark': ['Mark', 'Mark'],
+  'pos.liq': ['Ликвидация', 'Liquidation'],
+  'pos.lev': ['Плечо', 'Leverage'],
+  'pos.fund': ['Фандинг', 'Funding'],
+  'pos.close_full': ['Закрыть всё', 'Close'],
+  'pos.strat_lock': ['Ведёт тест-стратегия: закроет сама или «Стоп» на «Портфеле»',
+                     'Run by the test strategy: it closes on its own, or use “Stop” on Portfolio'],
+  'pos.closing': ['Закрываю…', 'Closing…'],
+  'pos.gone': ['Позиции по {s} уже нет.', 'The {s} position no longer exists.'],
+  'pos.not_closed': ['Не закрыта: {why}', 'Not closed: {why}'],
+  'pos.closing_part': ['Закрытие {n} % {s} принято · исполняется…', 'Closing {n} % of {s} accepted · executing…'],
+  'pos.closing_full': ['Закрытие {s} принято · исполняется…', 'Closing {s} accepted · executing…'],
+  'pos.ask_part': ['Закрыть {n} % позиции {s}?', 'Close {n} % of the {s} position?'],
+  'pos.ask_full': ['Закрыть {s} целиком?', 'Close {s} fully?'],
+  'pos.ask_desc': ['Рыночная заявка только на уменьшение (reduce_only).', 'Market order, reduce only (reduce_only).'],
+  'pos.pos': ['Позиция', 'Position'],
+  'pos.long_q': ['лонг {q} {s}', 'long {q} {s}'],
+  'pos.short_q': ['шорт {q} {s}', 'short {q} {s}'],
+  'pos.pnl_now': ['PnL сейчас', 'PnL now'],
+  'pos.all_closed': ['Ручные позиции закрыты', 'Manual positions closed'],
+  'pos.closeall_q': ['Закрыть все ручные позиции?', 'Close all manual positions?'],
+  'pos.closeall_s': ['Позиции стратегии останутся.', 'Strategy positions will stay.'],
+  'pos.close_all_btn': ['Закрыть всё', 'Close all'],
+  'pos.dup': ['Закрытие уже отправлено — жду подтверждения площадки.', 'Closing was already sent: waiting for the venue to confirm.'],
+  'pos.not_closed_n': ['Не закрыто: {why}', 'Not closed: {why}'],
+  'pos.no_manual': ['Ручных позиций не было.', 'There were no manual positions.'],
+  'pos.ca_acc': ['Закрытие принято: {ok} из {n}', 'Closing accepted: {ok} of {n}'],
+  'pos.ca_kept': [' · позиций стратегии на месте: {n}', ' · strategy positions kept: {n}'],
+  /* TP и SL */
+  'tpsl.none': ['TP и SL не заданы', 'TP and SL not set'],
+  'tpsl.save': ['Сохранить', 'Save'],
+  'tpsl.tp_ph': ['TP, цена', 'TP, price'],
+  'tpsl.sl_ph': ['SL, цена', 'SL, price'],
+  'tpsl.sl_note': ['стоп держит наш сервер, не площадка', 'the stop is held by our server, not the venue'],
+  'tpsl.note': ['TP ставится заявкой на площадке. SL: {sl}. Пустое поле снимает уровень.',
+                'TP is placed as an order on the venue. SL: {sl}. An empty field removes the level.'],
+  'tpsl.not_saved': ['TP и SL не сохранены: {why}', 'TP and SL not saved: {why}'],
+  'tpsl.cleared': ['TP и SL сняты', 'TP and SL removed'],
+  'tpsl.fired': ['Сработал стоп по {s}: mark {m} дошёл до {sl}, позиция закрыта по рынку.',
+                 'Stop triggered on {s}: mark {m} reached {sl}, the position was closed at market.'],
+  /* пауза площадки и прокси */
+  'pause.venue': ['площадка просит паузу, ещё {n} с', 'the venue asked for a pause: {n} s left'],
+  'pause.proxy_dead': ['Прокси не отвечает', 'Proxy is not responding'],
+  'pause.proxy': ['{note}. В боте: /variational, кнопка «Подключить»', '{note}. In the bot: /variational, the “Connect” button'],
+  'note.confirm_later': ['исполняется, обновлю позже', 'Executing, will update later'],
+  /* ответы signer'а и приёмника: ru — смысл строки signer'а (на экране ru — его detail как есть) */
+  'err.pass': ['Пропуск не выдан: {why}', 'Pass not issued: {why}'],
+  'err.read': ['ответ не прочитан ({code})', 'response not read ({code})'],
+  'err.session_old': ['вход устарел', 'session expired'],
+  'err.pos_read': ['позиции не прочитаны', 'positions not read'],
+  'err.proxy_down': ['Прокси не отвечает — проверьте его у провайдера или привяжите новый',
+                     'Proxy is not responding: check it with your provider or bind a new one'],
+  'err.pair_strategy': ['На {coin} сейчас торгует тест-стратегия: остановите её или выберите другую пару',
+                        'The test strategy is trading {coin} now: stop it or pick another pair'],
+  'err.pair_strategy.tpsl': ['Это позиция тест-стратегии: TP и SL — только для ручных позиций',
+                             'This is a test strategy position: TP and SL are for manual positions only'],
+  'err.status_live': ['Открытие запрещено: статус {status}', 'Opening is not allowed: status {status}'],
+  'err.venue.allowlist': ['Variational для этого аккаунта не включена', 'Variational is not enabled for this account'],
+  'err.coin': ['{coin} нет в списке разрешённых', '{coin} is not in the allowed list'],
+  'err.notional.zero': ['Кап номинала Variational — 0: открытие выключено', 'Variational notional cap is 0: opening is disabled'],
+  'err.notional.mark': ['Mark недоступен: номинал не проверить, открытие отклонено',
+                        'Mark price unavailable: notional cannot be checked, opening refused'],
+  'err.notional.over': ['Номинал ${notional} выше капа Variational {limit}', 'Notional ${notional} is above the Variational cap {limit}'],
+  'err.market': ['{symbol}: рынок сейчас не торгуется (status={status})', '{symbol}: the market is not trading now (status={status})'],
+  'err.min_notional': ['${usd} на {symbol} меньше шага размера', '${usd} on {symbol} is below the size step'],
+  'err.manual_rate.batch': ['Не больше {n} заявок за раз', 'At most {n} orders at once'],
+  'err.manual_rate.minute': ['Не больше {n} заявок в минуту: подождите {wait} с', 'At most {n} orders per minute: wait {wait} s'],
+  'err.share': ['Закрыть можно 25, 50 или 100 %', 'You can close 25, 50 or 100 %'],
+  'err.min_size': ['Позиция слишком мала, чтобы закрыть часть: закройте целиком', 'The position is too small to close a part: close it fully'],
+  'err.price.nan': ['Цена «{value}» — не число', 'Price "{value}" is not a number'],
+  'err.price.nonpos': ['Цена «{value}» не больше нуля', 'Price "{value}" is not positive'],
+  'err.level.tp_long': ['TP {price} для лонга должен быть выше текущей mark {mark}', 'TP {price} for a long must be above the current mark {mark}'],
+  'err.level.tp_short': ['TP {price} для шорта должен быть ниже текущей mark {mark}', 'TP {price} for a short must be below the current mark {mark}'],
+  'err.level.sl_long': ['SL {price} для лонга должен быть ниже текущей mark {mark}', 'SL {price} for a long must be below the current mark {mark}'],
+  'err.level.sl_short': ['SL {price} для шорта должен быть выше текущей mark {mark}', 'SL {price} for a short must be above the current mark {mark}'],
+  'err.weight': ['Лимит запросов отдан стратегии: обновлю через {wait} с', 'Venue weight is reserved for the strategy: refreshing in {wait} s'],
+  'err.gone': ['Позиции по {coin} уже нет', '{coin} position no longer exists'],
+  'err.instrument': ['{symbol}: инструмент не прочитан', '{symbol}: instrument not read'],
+  'err.no_step': ['{symbol}: нет шага размера', '{symbol}: no size step'],
+  'err.positions': ['Позиции не прочитаны: хозяин пары неизвестен, заявка не отправлена', 'Positions not read: pair owner unknown, order not sent'],
+  'err.control_rate': ['Не больше {n} запусков и остановок в минуту: подождите', 'At most {n} starts and stops per minute: please wait'],
+  'err.already_running': ['Тест-стратегия уже работает', 'The test strategy is already running'],
+  'err.not_running': ['Тест-стратегия не запущена', 'The test strategy is not running'],
+  'err.start_check': ['Тест-стратегию сейчас не запустить', 'The test strategy cannot start now'],
+  'err.ticket': ['Пропуск недействителен: откройте страницу из бота заново', 'The pass is invalid: open the page from the bot again'],
+  'err.rate_limited.login': ['Слишком много попыток входа: подождите 10 минут', 'Too many login attempts: wait 10 minutes'],
+  'err.rate_limited.minute': ['Слишком часто: подождите минуту', 'Too often: wait a minute'],
+  'err.link_used': ['Эта ссылка уже открыта: попросите у бота новую', 'This link was already opened: ask the bot for a new one'],
+  'err.body': ['Неверное поле: {field}', 'Bad field: {field}'],
+  'err.signer': ['Торговый сервис недоступен', 'The trading service is unavailable'],
+  'err.unknown': ['Отказ: {code}', 'Refused: {code}']
+};
+function T(k, a) {
+  if (!Object.prototype.hasOwnProperty.call(L, k)) throw new Error('i18n: no key ' + k);
+  var s = L[k][LANG === 'en' ? 1 : 0];
+  return a ? s.replace(/\{(\w+)\}/g, function (m, n) { return a[n] != null ? String(a[n]) : m; }) : s;
+}
+/* Числа и даты по языку: ru — как было (ru-RU: 1 234,56); en — точка в дроби и неразрывный
+   пробел между тысячами (Ren: «1 234.56»), месяц и день — в английском порядке. */
+var LOC = T('fmt.locale');
+function nfmt(f, o) { var s = f.toLocaleString(LOC, o); return LANG === 'en' ? s.replace(/,/g, '\u00a0') : s; }
+var DEC = nfmt(1.5, { minimumFractionDigits: 1 }).charAt(1);
+/* Текст из данных (причина остановки, подпись источника): в en русская строка заменяется fb. */
+var CYR = /[\u0400-\u04FF]/;
+function dx(s, fb) { return LANG === 'en' && s && CYR.test(String(s)) ? fb : s; }
+/* Отказ signer'а или приёмника словами. ru — как раньше: его detail (тот же текст видит бот),
+   нет — запасной fb. en — по коду: 'err.' + rule (+ '.' + args.kind), параметры из args; кода
+   нет — сам detail, если он не русский, иначе fb. */
+function errText(r, fb) {
+  r = r || {};
+  if (LANG !== 'en') return r.detail || fb;
+  if (!r.rule) return dx(r.detail, '') || fb || T('err.unknown', { code: '?' });
+  var k = 'err.' + r.rule, kk = k + (r.args && r.args.kind ? '.' + r.args.kind : '');
+  if (Object.prototype.hasOwnProperty.call(L, kk)) return T(kk, r.args);
+  if (Object.prototype.hasOwnProperty.call(L, k)) return T(k, r.args);
+  return T('err.unknown', { code: r.rule });
+}
+function applyT() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.dataset.t); });
+  [['t-ph', 'tPh', 'placeholder'], ['t-aria', 'tAria', 'aria-label'], ['t-title', 'tTitle', 'title']].forEach(function (x) {
+    document.querySelectorAll('[data-' + x[0] + ']').forEach(function (e) { e.setAttribute(x[2], T(e.dataset[x[1]])); });
+  });
+}
+applyT();
 var API_BASE = (function () {
   var p = qp('api').trim();
   if (p.indexOf('https://') === 0) return p.replace(/\/+$/, '');
@@ -386,14 +757,22 @@ function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
 function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
 function num(v) { var f = parseFloat(v); return isFinite(f) ? f : null; }
 function money(v, dp) { var f = num(v); if (f == null) return '—'; var d = dp == null ? 2 : dp;
-  return (f < 0 ? '−' : '') + '$' + Math.abs(f).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  return (f < 0 ? '−' : '') + '$' + nfmt(Math.abs(f), { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function signed(v, dp) { var f = num(v); if (f == null) return '—'; return (f >= 0 ? '+' : '−') + money(Math.abs(f), dp); }
-function pct(v) { if (v == null || !isFinite(v)) return ''; return (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; }
-/* Цена — с той точностью, что дала площадка (до 6 знаков), по-русски: 58 539,57. */
-function price(v) { if (v == null || v === '') return '—'; var f = num(v); if (f == null) return '—';
-  var s = String(v), d = s.indexOf('.') >= 0 ? Math.min(6, s.length - s.indexOf('.') - 1) : 0;
-  return f.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-function qty(v) { var f = num(v); if (f == null) return '—'; return Math.abs(f).toLocaleString('ru-RU', { maximumFractionDigits: 8 }); }
+function pct(v) { if (v == null || !isFinite(v)) return ''; return (v >= 0 ? '+' : '−') + nfmt(Math.abs(v), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; }
+/* Цена — по точности цены инструмента (Ren 01.12: BTC 61 221,42, а не 61 221,420186).
+   price_precision у Variational: значащих цифр max_significant_figures (6), знаков после
+   запятой не меньше min_decimal_figures (2). Нет поля — те же 6 и 2 (у всех пар одинаково). */
+function pxDigits(f, sym) {
+  var m = sym && typeof sym === 'object' ? sym : sym ? mkt(sym) : null, pp = (m && m.price_precision) || {};
+  var sig = +pp.max_significant_figures || 6, lo = pp.min_decimal_figures != null ? +pp.min_decimal_figures : 2;
+  var a = Math.abs(f), int = a >= 1 ? Math.floor(Math.log10(a)) + 1 : (a > 0 ? Math.floor(Math.log10(a)) + 1 : 1);
+  return [lo, Math.max(lo, Math.min(12, sig - int))];
+}
+function price(v, sym) { if (v == null || v === '') return '—'; var f = num(v); if (f == null) return '—';
+  var d = pxDigits(f, sym);
+  return nfmt(f, { minimumFractionDigits: d[0], maximumFractionDigits: d[1] }); }
+function qty(v) { var f = num(v); if (f == null) return '—'; return nfmt(Math.abs(f), { maximumFractionDigits: 8 }); }
 function cls(v) { var f = num(v); return f == null ? 'dim' : (f >= 0 ? 'up' : 'down'); }
 function short(sym) { return String(sym || '').split('-')[0]; }
 function toast(s, ms, kind) { var t = txt($('toast'), s); t.className = kind || ''; t.style.display = 'block';
@@ -457,17 +836,17 @@ function drawPair() {
   logo($('d-mono'), SYM);
   var p = pub(mkt(SYM) || { symbol: SYM }), a = [];
   if (p) {
-    if (p.v != null) a.push('об. 24 ч ' + compact(p.v));
+    if (p.v != null) a.push(T('pair.vol', { v: compact(p.v) }));
     if (p.oi != null) a.push('OI ' + compact(p.oi));
-    if (p.f != null) a.push('фандинг ' + apr(p.f) + ' год.');
+    if (p.f != null) a.push(T('pair.fund', { v: apr(p.f) }));
     var u = untilFunding(p.fi, Math.floor(Date.now() / 1000));
-    if (u != null && p.f != null) a.push('списание через ' + hms(u));
+    if (u != null && p.f != null) a.push(T('pair.next_fund', { t: hms(u) }));
   }
   txt($('d-strip'), a.join(' · '));
 }
 setInterval(function () { if (TAB === 't-trade') drawPair(); }, 1000);
 async function icons() {
-  try { var r = await fetch('icons.json', { cache: 'no-cache' }); if (r.ok) { ICONS = await r.json(); drawMkts(); drawSrc(); drawPos(); drawPair(); } } catch (e) {}
+  try { var r = await fetch('icons.json', { cache: 'no-cache' }); if (r.ok) { ICONS = await r.json(); drawMkts(true); drawSrc(); drawPos(); drawPair(); } } catch (e) {}
 }
 
 /* ═══ ВХОД ═══ */
@@ -478,7 +857,7 @@ async function pass() {
     var r = await fetch(API_BASE + '/vapi/trade_ticket', { method: 'POST',
       headers: { 'X-Init-Data': TG.initData, 'Content-Type': 'application/json' }, body: '{}' });
     var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || !j.ticket) throw new Error('Пропуск не выдан: ' + (j.error || r.status));
+    if (!r.ok || !j.ticket) throw new Error(T('err.pass', { why: j.error || r.status }));
     AUTH = { t: j.ticket, exp: j.exp };
     return AUTH.t;
   }
@@ -490,8 +869,8 @@ async function pass() {
     var r2 = await fetch(INTAKE + '/vapi/trade/login', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) });
     var j2 = await r2.json().catch(function () { return {}; });
-    try { history.replaceState(null, '', location.pathname + '?api=' + encodeURIComponent(API_BASE)); } catch (e) {}
-    if (!r2.ok || !j2.session) throw new Error(j2.detail || 'вход по ссылке не удался');
+    try { history.replaceState(null, '', location.pathname + '?api=' + encodeURIComponent(API_BASE) + (LANG === 'en' ? '&lang=en' : ''));   /* язык переживает чистку адреса */ } catch (e) {}
+    if (!r2.ok || !j2.session) throw new Error(errText(j2, T('gate.login_failed')));
     AUTH = { t: j2.session, exp: j2.exp, uid: j2.uid };
     store('vtrade.s', JSON.stringify(AUTH));
     store('vtrade.vk', INTAKE);
@@ -503,12 +882,12 @@ async function call(action, body, again) {
   var t = await pass();
   var r = await fetch(INTAKE + '/vapi/trade/' + action, { method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Vapi-Ticket': t }, body: JSON.stringify(body || {}) });
-  var j = await r.json().catch(function () { return { ok: false, detail: 'ответ не прочитан (' + r.status + ')' }; });
+  var j = await r.json().catch(function () { return { ok: false, detail: T('err.read', { code: r.status }) }; });
   if (r.status === 401 && !again) {
     AUTH = { t: '', exp: 0 }; store('vtrade.s', null);
     if (IN_TG) return call(action, body, true);
   }
-  if (r.status === 401) throw new Error(IN_TG ? (j.detail || 'вход устарел') : 'nologin');
+  if (r.status === 401) throw new Error(IN_TG ? errText(j, T('err.session_old')) : 'nologin');
   return j;
 }
 function gate(msg) {
@@ -524,12 +903,12 @@ var TAB = 't-port';
 function tab(id) {
   TAB = id;
   document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s.id === id); });
-  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === id); });
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
   window.scrollTo(0, 0);
   if (id === 't-trade') chartLoad();
   tick(true);
 }
-document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { tab(b.dataset.t); }; });
+document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
 $('b-topos').onclick = function () { tab('t-pos'); };
 $('b-totrade').onclick = function () { tab('t-trade'); };
 
@@ -554,11 +933,13 @@ async function tick(force) {
       var at = performance.now(), b = await call('book', TAB === 't-trade' ? { symbol: SYM } : {});
       onBook(b, at);
       notePause(b);
+      if (b.ok && b.leverage && b.leverage.leverage) LEV[b.leverage.symbol] = b.leverage.leverage;   /* плечо пары: позиция, счёт или инструмент */
+      if (b.ok) noteStops(b);
       if (b.ok) { BOOK = b; BOOK_AT = Date.now(); drawPort(); drawPos(); drawTradeSide(); drawMark(); }
-      else if (!quiet(b)) toast(b.detail || 'позиции не прочитаны', 5000, 'err');
+      else if (!quiet(b)) toast(errText(b, T('err.pos_read')), 5000, 'err');
     }
   } catch (e) {
-    if (String(e.message) === 'nologin') return gate('Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере».');
+    if (String(e.message) === 'nologin') return gate(T('gate.open_from_bot'));
     toast(String(e.message || e), 5000, 'err');
   }
   drawAge();
@@ -573,7 +954,7 @@ function quiet(b) {
 }
 var CH24_LABEL = '';
 async function ch24() {
-  try { var r = await fetch(API_BASE + '/vapi/change24'); var j = await r.json(); CH24 = j.change || {}; CH24_LABEL = j.label || ''; drawSrc(); drawMkts(); drawMark(); } catch (e) {}
+  try { var r = await fetch(API_BASE + '/vapi/change24'); var j = await r.json(); CH24 = j.change || {}; CH24_LABEL = j.label || ''; drawSrc(); drawMkts(true); drawMark(); } catch (e) {}
 }
 
 /* ═══ РЫНОК: один общий поток Variational на всех (ТЗ 30.11 §2) ═══
@@ -589,16 +970,16 @@ async function market() {
     var m = {}; j.markets.forEach(function (x) { m[x.t] = x; });
     PUB = m; PUB_AT = j.at || Date.now(); PUB_LABEL = j.label || ''; PUB_DOWN = false;
   } catch (e) { PUB_DOWN = true; }
-  drawSrc(); drawMkts(); drawMark(); drawPair();
+  drawSrc(); drawMkts(true); drawMark(); drawPair();
 }
 function pub(m) { return m ? PUB[String(m.underlying || short(m.symbol)).toUpperCase()] : null; }
 function pubAge() { return PUB_AT ? Math.max(0, Math.round((Date.now() - PUB_AT) / 1000)) : null; }
 function drawSrc() {
   var a = pubAge(), lines = [];
-  if (PUB_DOWN && !PUB_AT) lines.push('цены временно недоступны');
-  else if (PUB_LABEL) lines.push(PUB_LABEL + (a != null && a >= 20 ? ' · обновлено ' + a + ' с назад' : ''));
-  if (CH24_LABEL) lines.push(CH24_LABEL);
-  if (ICONS && ICONS.label) lines.push(ICONS.label);
+  if (PUB_DOWN && !PUB_AT) lines.push(T('mkt.prices_down'));
+  else if (PUB_LABEL) lines.push(dx(PUB_LABEL, T('src.market')) + (a != null && a >= 20 ? ' · ' + T('common.ago', { n: a }) : ''));
+  if (CH24_LABEL) lines.push(dx(CH24_LABEL, T('src.ch24')));
+  if (ICONS && ICONS.label) lines.push(dx(ICONS.label, T('src.icons')));
   txt($('m-src'), lines.join(' · '));
 }
 
@@ -607,150 +988,150 @@ function drawPort() {
   var a = (BOOK && BOOK.account) || {}, eq = num(a.equity), av = num(a.available);
   var el = $('p-eq'); el.textContent = '';
   if (eq == null) txt(el, '—');
-  else { var s = money(eq), i = s.lastIndexOf(','); el.appendChild(document.createTextNode(s.slice(0, i))); el.appendChild(mk('span', '', s.slice(i))); }
+  else { var s = money(eq), i = s.lastIndexOf(DEC); el.appendChild(document.createTextNode(s.slice(0, i))); el.appendChild(mk('span', '', s.slice(i))); }
   txt($('p-av'), money(a.available)); txt($('p-mm'), money(a.maintenance_margin));
   $('p-bar').style.width = (eq && av != null ? Math.max(0, Math.min(100, (eq - av) / eq * 100)) : 0) + '%';
   var up = $('p-up'), u = num(a.upnl_usd);
   up.style.display = u == null || !(BOOK.positions || []).length ? 'none' : '';
-  txt(up, signed(u) + ' сейчас'); up.className = 'badge ' + (u >= 0 ? 'up' : 'down');
+  txt(up, T('port.now', { v: signed(u) })); up.className = 'badge ' + (u >= 0 ? 'up' : 'down');
   var since = ((a.pnl_day || {}).since);
-  var sinceD = since ? new Date(since * 1000).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '';
+  var sinceD = since ? new Date(since * 1000).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' }) : '';
   /* Снимков на период ещё нет: день — «копится», неделя — с какого дня журнал. */
-  [['p-day', a.pnl_day, 'копится'], ['p-week', a.pnl_week, sinceD ? 'с ' + sinceD : 'копится']].forEach(function (x) {
+  [['p-day', a.pnl_day, T('port.accum')], ['p-week', a.pnl_week, sinceD ? T('port.since', { d: sinceD }) : T('port.accum')]].forEach(function (x) {
     var v = (x[1] || {}).pnl, e = $(x[0]);
     if (v == null) { txt(e, x[2]); e.className = 'val dim'; }
     else { txt(e, signed(v)); e.className = 'val ' + cls(v); }
   });
-  txt($('p-note'), 'PnL за период — по снимкам equity: пополнения и выводы входят в разность.' +
-      (sinceD ? ' Журнал с ' + sinceD + '.' : ''));
+  txt($('p-note'), T('port.note') +
+      (sinceD ? T('port.journal', { d: sinceD }) : ''));
   drawStrat();
 }
 /* Тест-стратегия — как на экране бота (perp-1: тот же код состояния): работает / останавливается
    / остановилась и почему, оборот, PnL с запуска (equity сейчас − на старте прогона), свои
    позиции, стоп или последняя ошибка. «Запуск» и «Стоп» — через signer, каждый с карточкой. */
 function compact(v) { var f = num(v); if (f == null) return '—'; var a = Math.abs(f);
-  return a >= 1e6 ? '$' + (f / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + 'M' :
-         a >= 1e4 ? '$' + Math.round(f / 1e3).toLocaleString('ru-RU') + 'k' : money(f, 0); }
+  return a >= 1e6 ? '$' + nfmt(f / 1e6, { maximumFractionDigits: 2 }) + 'M' :
+         a >= 1e4 ? '$' + nfmt(Math.round(f / 1e3)) + 'k' : money(f, 0); }
 function utcWhen(s) { var m = /(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || ''));
-  return m ? m[3] + '.' + m[2] + ', ' + m[4] + ':' + m[5] + ' UTC' : ''; }
+  return m ? T('fmt.utc', { d: m[3], m: m[2], H: m[4], M: m[5] }) : ''; }
 function tsWhen(ts) { if (!ts) return '?'; var d = new Date(ts * 1000);
   return utcWhen(d.toISOString().replace('T', ' ')); }
 /* Остановка словами: те же причины и советы, что у бота (perp/vapi_ui.exit_text). */
 function exitText(rec) {
   var kind = (rec || {}).kind, why = String((rec || {}).reason || '').trim();
-  var sh = why ? why.split(': ').slice(-1)[0].slice(0, 160) : '', low = why.toLowerCase();
-  if (kind === 'button') return ['остановлена кнопкой, свои позиции закрыты', 'запустить снова — «Запуск»'];
+  var sh = why ? dx(why.split(': ').slice(-1)[0].slice(0, 160), T('common.see_bot')) : '', low = why.toLowerCase();
+  if (kind === 'button') return [T('exit.button'), T('exit.button_do')];
   if (kind === 'stopped' && why.indexOf('просадк') >= 0)
-    return ['сработал стоп прогона: просадка дошла до предела (' + sh + ')', 'решение за вами: «Запуск» начнёт новый прогон от текущей equity'];
-  if (kind === 'stopped') return ['ошибка: ' + (sh || 'без описания') + '; свои позиции закрыты', 'можно «Запуск» снова; повторится — напишите в бот'];
-  if (kind === 'not_clean') return ['встала, а закрытие своих позиций НЕ подтверждено: ' + (sh || '?'), 'проверьте позиции; «Запуск» подхватит свои'];
+    return [T('exit.dd', { why: sh }), T('exit.dd_do')];
+  if (kind === 'stopped') return [T('exit.err', { why: sh || T('exit.no_desc') }), T('exit.err_do')];
+  if (kind === 'not_clean') return [T('exit.not_clean', { why: sh || '?' }), T('exit.not_clean_do')];
   if (kind === 'refused') {
-    if (low.indexOf('ключ') >= 0 || low.indexOf('прокси') >= 0) return ['не запустилась: ' + sh, 'в боте: «Подключить», прокси и ключ'];
-    if (low.indexOf('ноль') >= 0 || low.indexOf('пополн') >= 0) return ['не запустилась: на счёте ноль', 'пополните счёт на тестнете и нажмите «Запуск»'];
-    return ['не запустилась: ' + (sh || '?'), 'попробуйте «Запуск» через пару минут'];
+    if (low.indexOf('ключ') >= 0 || low.indexOf('прокси') >= 0) return [T('exit.refused', { why: sh }), T('exit.refused_key_do')];
+    if (low.indexOf('ноль') >= 0 || low.indexOf('пополн') >= 0) return [T('exit.zero'), T('exit.zero_do')];
+    return [T('exit.refused', { why: sh || '?' }), T('exit.refused_do')];
   }
-  return ['прогон окончен', '«Запуск» начнёт новый'];
+  return [T('exit.ended'), T('exit.ended_do')];
 }
 function drawStrat() {
   var s = (BOOK && BOOK.strategy) || {}, ok = s.ok !== false && BOOK && BOOK.strategy;
   var deact = s.state === 'deactivating', on = !!s.active && !deact, ended = !s.active && s.last_exit;
   var ico = $('ps-ico'); ico.className = 'sq ' + (on ? 'on' : 'off'); ico.style.color = on ? '#3FD9A0' : deact ? '#E2B35A' : '#8E98AD';
   var st, note = '';
-  if (!ok) { st = (s && s.detail) || 'состояние не прочитано'; }
-  else if (deact) st = 'останавливается: закрывает свои позиции';
-  else if (on) st = 'работает' + (utcWhen(s.since) ? ' с ' + utcWhen(s.since) : '');
-  else if (ended) { var et = exitText(s.last_exit); st = 'остановилась ' + tsWhen(s.last_exit.ts); note = et[0] + '. Что делать: ' + et[1] + '.'; }
-  else st = 'не запущена';
-  if (ok && s.active && s.first_entry_in_s) st += ' · первый вход через ~' + Math.max(1, Math.round(s.first_entry_in_s / 60)) + ' мин';
+  if (!ok) { st = errText(s, T('strat.unread')); }
+  else if (deact) st = T('strat.stopping');
+  else if (on) st = T('strat.running') + (utcWhen(s.since) ? T('strat.since', { t: utcWhen(s.since) }) : '');
+  else if (ended) { var et = exitText(s.last_exit); st = T('strat.stopped_at', { t: tsWhen(s.last_exit.ts) }); note = T('strat.exit_note', { what: et[0], todo: et[1] }); }
+  else st = T('strat.idle');
+  if (ok && s.active && s.first_entry_in_s) st += T('strat.first_in', { n: Math.max(1, Math.round(s.first_entry_in_s / 60)) });
   txt($('ps-st'), st);
   txt($('ps-turn'), s.turnover != null ? compact(s.turnover) : '—');
   var e = txt($('ps-pnl'), s.pnl != null ? signed(s.pnl) : '—'); e.className = 'val ' + (s.pnl != null ? cls(s.pnl) : 'dim');
   txt($('ps-n'), s.open != null ? s.open : '—');
-  if (!note && ok) note = s.stop ? 'Стоп: ' + String(s.stop).slice(0, 200) :
-    (!s.active && s.clean_confirmed) ? 'После остановки своих позиций 0 — проверено чтением площадки.' :
-    s.last_error ? 'Последняя ошибка: ' + String(s.last_error).slice(-200) : '';
+  if (!note && ok) note = s.stop ? T('strat.stop_note', { why: dx(String(s.stop).slice(0, 200), T('common.see_bot')) }) :
+    (!s.active && s.clean_confirmed) ? T('strat.clean') :
+    s.last_error ? T('strat.last_err', { why: dx(String(s.last_error).slice(-200), T('common.see_bot')) }) : '';
   var n = $('ps-note'); txt(n, note); n.style.display = note ? '' : 'none';
   var eq = num(((BOOK && BOOK.account) || {}).equity);
   $('b-stop').style.display = ok && on ? '' : 'none';
   $('b-start').style.display = ok && !s.active ? '' : 'none';
   $('b-start').disabled = !(eq > 0);
-  $('b-start').title = eq > 0 ? '' : 'на счёте ноль — пополните счёт на тестнете';
+  $('b-start').title = eq > 0 ? '' : T('strat.zero_title');
 }
 async function stratAct(action, label) {
   var r = await call(action, { nonce: STRAT_NONCE }).catch(function (e) { return { ok: false, detail: e.message }; });
   STRAT_NONCE = nonce();
-  if (!r.ok) return toast(label + ': ' + (r.detail || 'не выполнено'), 7000, 'err');
+  if (!r.ok) return toast(label + ': ' + errText(r, T('common.not_done')), 7000, 'err');
   if (BOOK && r.run) { BOOK.strategy = Object.assign({}, BOOK.strategy || {}, r.run, { ok: true }); drawStrat(); }
-  toast(action === 'strategy_start' ? 'Тест-стратегия запущена: первый вход в ближайшие 10 минут' :
-        'Тест-стратегия останавливается: закрывает свои позиции', 6000, action === 'strategy_start' ? 'ok' : 'wait');
+  toast(action === 'strategy_start' ? T('strat.started') :
+        T('strat.stopping_toast'), 6000, action === 'strategy_start' ? 'ok' : 'wait');
   tick(true);
 }
 var STRAT_NONCE = nonce();
 $('b-start').onclick = function () {
   var s = (BOOK && BOOK.strategy) || {}, box = mk('div'); STRAT_NONCE = nonce();
-  box.appendChild(mk('div', 'sh-t', 'Запустить тест-стратегию?'));
-  box.appendChild(mk('div', 'sh-s', 'Стратегия сама открывает и закрывает позиции на этом счёте: размер от депозита, стоп по просадке. Пары с вашими ручными позициями пропускает. Первый вход — в ближайшие 10 минут.'));
-  kv(box, 'Equity сейчас', money(((BOOK && BOOK.account) || {}).equity));
-  if (s.stop) kv(box, 'Прошлый стоп', 'будет снят', 'down');
-  kv(box, 'Остановить', 'кнопкой «Стоп»');
-  sheet(box, [['Отмена', null], ['Запустить', function () { stratAct('strategy_start', 'Не запущена'); }, 'go long']]);
+  box.appendChild(mk('div', 'sh-t', T('strat.start_q')));
+  box.appendChild(mk('div', 'sh-s', T('strat.start_desc')));
+  kv(box, T('strat.eq_now'), money(((BOOK && BOOK.account) || {}).equity));
+  if (s.stop) kv(box, T('strat.prev_stop'), T('strat.prev_stop_v'), 'down');
+  kv(box, T('strat.stop_how_k'), T('strat.stop_how'));
+  sheet(box, [[T('common.cancel'), null], [T('strat.start_btn'), function () { stratAct('strategy_start', T('strat.not_started')); }, 'go long']]);
 };
 $('b-stop').onclick = function () {
   var s = (BOOK && BOOK.strategy) || {}, box = mk('div'); STRAT_NONCE = nonce();
-  box.appendChild(mk('div', 'sh-t', 'Остановить тест-стратегию?'));
-  box.appendChild(mk('div', 'sh-s', 'Она закроет свои позиции рыночными заявками (это может занять до 25 минут) и остановится. Ваши ручные позиции не тронет.'));
-  kv(box, 'Своих позиций', s.open != null ? String(s.open) : '—');
-  if (s.pnl != null) kv(box, 'PnL с запуска', signed(s.pnl), cls(s.pnl));
-  sheet(box, [['Отмена', null], ['Остановить', function () { stratAct('strategy_stop', 'Не остановлена'); }, 'go red']]);
+  box.appendChild(mk('div', 'sh-t', T('strat.stop_q')));
+  box.appendChild(mk('div', 'sh-s', T('strat.stop_desc')));
+  kv(box, T('strat.own_pos'), s.open != null ? String(s.open) : '—');
+  if (s.pnl != null) kv(box, T('strat.pnl_since'), signed(s.pnl), cls(s.pnl));
+  sheet(box, [[T('common.cancel'), null], [T('strat.stop_btn'), function () { stratAct('strategy_stop', T('strat.not_stopped')); }, 'go red']]);
 };
 var HKIND = 'fills';
 $('b-hist').onclick = async function () {
-  toast('Читаю историю…', 2000, 'wait');
+  toast(T('hist.loading'), 2000, 'wait');
   var h = await call('history').catch(function (e) { return { ok: false, detail: e.message }; });
   $('toast').style.display = 'none';
   var box = mk('div');
-  box.appendChild(mk('div', 'sh-t', 'История'));
-  if (!h.ok) { box.appendChild(mk('div', 'sh-s', h.detail || 'не прочитана')); return sheet(box, [['Закрыть', null]]); }
+  box.appendChild(mk('div', 'sh-t', T('hist.title')));
+  if (!h.ok) { box.appendChild(mk('div', 'sh-s', errText(h, T('hist.unread')))); return sheet(box, [[T('common.close'), null]]); }
   var chips = mk('div', 'chips'); chips.style.padding = '12px 0 4px';
   var list = mk('div');
   function draw() {
     list.textContent = '';
     chips.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.k === HKIND); });
     if (HKIND === 'fills') {
-      if (!(h.fills || []).length) list.appendChild(mk('div', 'empty', 'Исполнений нет.'));
+      if (!(h.fills || []).length) list.appendChild(mk('div', 'empty', T('hist.no_fills')));
       (h.fills || []).slice(0, 50).forEach(function (f) {
         var r = mk('div', 'hrow'), l = mk('div');
-        l.appendChild(mk('b', f.side === 'buy' ? 'up' : 'down', (f.side === 'buy' ? 'Покупка ' : 'Продажа ') + short(f.symbol)));
-        l.appendChild(mk('div', 'dim', qty(f.size) + ' по ' + price(f.price)));
+        l.appendChild(mk('b', f.side === 'buy' ? 'up' : 'down', T(f.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: short(f.symbol) })));
+        l.appendChild(mk('div', 'dim', T('hist.at', { q: qty(f.size), p: price(f.price, f.symbol) })));
         r.appendChild(l);
         var rr = mk('div', 'r'); rr.appendChild(mk('div', '', who(f.owner)));
-        rr.appendChild(mk('div', '', f.t ? new Date(+f.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
+        rr.appendChild(mk('div', '', f.t ? new Date(+f.t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
         r.appendChild(rr); list.appendChild(r);
       });
     } else {
-      if (h.orders == null) list.appendChild(mk('div', 'empty', 'Заявки не прочитаны: ' + (h.orders_error || 'нет ответа')));
-      else if (!h.orders.length) list.appendChild(mk('div', 'empty', 'Заявок нет.'));
+      if (h.orders == null) list.appendChild(mk('div', 'empty', T('hist.orders_unread', { why: dx(h.orders_error, '') || T('hist.no_answer') })));
+      else if (!h.orders.length) list.appendChild(mk('div', 'empty', T('hist.no_orders')));
       (h.orders || []).slice(0, 50).forEach(function (o) {
         var r = mk('div', 'hrow'), l = mk('div');
-        l.appendChild(mk('b', o.side === 'buy' ? 'up' : 'down', (o.side === 'buy' ? 'Покупка ' : 'Продажа ') + short(o.symbol)));
-        l.appendChild(mk('div', 'dim', (o.type === 'market' ? 'рыночная' : o.type === 'limit' ? 'лимитная' + (o.trigger_by ? ' по ' + o.trigger_by : '') : (o.type || '?')) +
-                         ' · ' + qty(o.size) + (o.price ? ' по ' + price(o.price) : '') + (o.reduce_only ? ' · на уменьшение' : '')));
+        l.appendChild(mk('b', o.side === 'buy' ? 'up' : 'down', T(o.side === 'buy' ? 'hist.buy' : 'hist.sell', { s: short(o.symbol) })));
+        l.appendChild(mk('div', 'dim', (o.type === 'market' ? T('hist.market') : o.type === 'limit' ? T('hist.limit') + (o.trigger_by ? T('hist.trig', { x: o.trigger_by }) : '') : (o.type || '?')) +
+                         ' · ' + qty(o.size) + (o.price ? T('hist.px', { x: price(o.price, o.symbol) }) : '') + (o.reduce_only ? T('hist.reduce') : '')));
         r.appendChild(l);
         var rr = mk('div', 'r'); rr.appendChild(mk('div', '', (STATUS[o.status] || o.status || '?') + ' · ' + who(o.owner)));
-        rr.appendChild(mk('div', '', o.t ? new Date(+o.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
+        rr.appendChild(mk('div', '', o.t ? new Date(+o.t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
         r.appendChild(rr); list.appendChild(r);
       });
     }
   }
-  [['fills', 'Исполнения'], ['orders', 'Заявки']].forEach(function (x) {
+  [['fills', T('hist.fills')], ['orders', T('hist.orders')]].forEach(function (x) {
     var b = mk('button', 'chip hit', x[1]); b.dataset.k = x[0]; b.onclick = function () { HKIND = x[0]; draw(); }; chips.appendChild(b);
   });
   box.appendChild(chips); box.appendChild(list); draw();
-  sheet(box, [['Закрыть', null]]);
+  sheet(box, [[T('common.close'), null]]);
 };
-var STATUS = { filled: 'исполнена', canceled: 'отменена', cancelled: 'отменена', rejected: 'отклонена', open: 'ждёт цену',
-               queued: 'в очереди', pending: 'в очереди', expired: 'истекла' };
-function who(o) { return o === 'strategy' ? 'стратегия' : o === 'manual' ? 'ручная' : 'другая'; }
+var STATUS = { filled: T('st.filled'), canceled: T('st.canceled'), cancelled: T('st.canceled'), rejected: T('st.rejected'), open: T('st.open'),
+               queued: T('st.queued'), pending: T('st.queued'), expired: T('st.expired') };
+function who(o) { return o === 'strategy' ? T('own.strategy') : o === 'manual' ? T('own.manual') : T('own.other'); }
 
 /* ═══ РЫНКИ ═══ */
 document.querySelectorAll('#m-kind button').forEach(function (b) {
@@ -764,27 +1145,58 @@ $('m-q').oninput = drawMkts;
    фандинг годовых». Каждое поле — только если пришло в общем потоке Variational. Бейджа
    плеча нет: максимального плеча в данных Variational нет (Ren 30.11). Категорий крипты
    (Infra, DeFi, AI, Meme) в потоке нет — вкладок под них тоже нет. */
-var SORT = load('vtrade.sort') || 'v';
-var SORTS = { v: function (p) { return p && p.v; }, c: function (p, m) { return ch(m); },
+var SORT = load('vtrade.sort') || 'v', DIR = load('vtrade.dir') === 'asc' ? 1 : -1;
+var SORTS = { p: function (p) { return p && p.p; }, v: function (p) { return p && p.v; }, c: function (p, m) { return ch(m); },
               oi: function (p) { return p && p.oi; }, f: function (p) { return p && p.f; } };
-function sortKey(m) { var v = SORTS[SORT] ? SORTS[SORT](pub(m), m) : null; return v == null ? -Infinity : +v; }
-function apr(f) { return (f >= 0 ? '+' : '−') + (Math.abs(f) * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' %'; }
+if (!SORTS[SORT]) SORT = 'v';
+function sortKey(m) { var v = SORTS[SORT](pub(m), m); return v == null || !isFinite(+v) ? null : +v; }
+/* Порядок: DIR −1 — по убыванию, 1 — по возрастанию; пар без значения — всегда в конце. */
+function sortRows(rows) {
+  return rows.map(function (m, i) { return [sortKey(m), i, m]; }).sort(function (a, b) {
+    if (a[0] == null || b[0] == null) return (a[0] == null) - (b[0] == null) || a[1] - b[1];
+    return DIR * (a[0] - b[0]) || a[1] - b[1];
+  }).map(function (x) { return x[2]; });
+}
+function drawSorts() {
+  document.querySelectorAll('#m-sort button').forEach(function (x) {
+    x.classList.toggle('on', x.dataset.s === SORT); x.classList.toggle('asc', x.dataset.s === SORT && DIR > 0); });
+}
+function apr(f) { return (f >= 0 ? '+' : '−') + nfmt(Math.abs(f) * 100, { maximumFractionDigits: 1 }) + ' %'; }
 function pubLine(p) {
   if (!p) return '';
   var a = [];
-  if (p.v != null) a.push('об. ' + compact(p.v));
+  if (p.v != null) a.push(T('mkt.vol', { v: compact(p.v) }));
   if (p.oi != null) a.push('OI ' + compact(p.oi));
-  if (p.f != null) a.push('фанд. ' + apr(p.f));
+  if (p.f != null) a.push(T('mkt.fund', { v: apr(p.f) }));
   return a.join(' · ');
 }
 document.querySelectorAll('#m-sort button').forEach(function (b) {
-  b.classList.toggle('on', b.dataset.s === SORT);
-  b.onclick = function () { SORT = b.dataset.s; store('vtrade.sort', SORT);
-    document.querySelectorAll('#m-sort button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawMkts(); };
+  b.onclick = function () {
+    if (SORT === b.dataset.s) DIR = -DIR; else { SORT = b.dataset.s; DIR = -1; }
+    store('vtrade.sort', SORT); store('vtrade.dir', DIR > 0 ? 'asc' : 'desc'); drawSorts(); drawMkts(); };
 });
-function drawMkts() {
+drawSorts();
+/* ОБНОВЛЕНИЕ НА МЕСТЕ (Ren 01.12: раз в 10 с список перерисовывался и прыгал наверх).
+   Цены, изменение, объём и иконки по таймеру меняются в уже нарисованных строках: порядок,
+   число строк и прокрутка те же. Пересборка и пересортировка — только по действию человека
+   (сортировка, вкладка, поиск) или когда строк ещё нет / сменился набор пар. */
+var MROWS = {}, MROWS_KEY = '';
+function fillMkt(m) {
+  var e = MROWS[m.symbol]; if (!e) return;
+  var pm = pub(m), line = pubLine(pm), c = ch(m);
+  txt(e.sub, line || (isTradfi(m) ? 'TradFi' : T('mkt.crypto_l')));     /* цена — общий поток; нет — пусто, не «—» */
+  txt(e.px, pm && pm.p ? price(pm.p, m) : '');
+  txt(e.ch, c == null ? '' : pct(c)); e.ch.className = c == null ? '' : (c >= 0 ? 'up' : 'down');   /* нет данных — нет строки */
+  if (ICONS && !e.iconed) { logo(e.logo, m.symbol); e.iconed = true; }
+}
+function drawMkts(soft) {
+  if (soft && MROWS_KEY && MROWS_KEY === mktSetKey()) {
+    MKTS.forEach(fillMkt);
+    return;
+  }
   var q = $('m-q').value.trim().toUpperCase(), box = $('m-list');
-  box.textContent = '';
+  var keepY = soft ? window.scrollY : null;
+  box.textContent = ''; MROWS = {};
   var rows = MKTS.filter(function (m) {
     if (m.status !== 'open') return false;
     if (q) return short(m.symbol).indexOf(q) >= 0;
@@ -792,28 +1204,29 @@ function drawMkts() {
     if (KIND === 'all') return true;
     return KIND === 'tradfi' ? isTradfi(m) : !isTradfi(m);
   });
-  rows = rows.map(function (m, i) { return [sortKey(m), i, m]; })
-    .sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
-  rows = rows.slice(0, 150);
-  if (PUB_DOWN && !PUB_AT && rows.length) box.appendChild(mk('div', 'empty', 'цены временно недоступны'));
-  if (!rows.length) box.appendChild(mk('div', 'empty', !MKTS.length ? 'Загружаю рынки…' :
-    KIND === 'fav' && !q ? 'Своих пар пока нет: отметьте звёздочкой на экране сделки.' : 'Ничего не нашлось.'));
+  rows = sortRows(rows).slice(0, 150);
+  if (PUB_DOWN && !PUB_AT && rows.length) box.appendChild(mk('div', 'empty', T('mkt.prices_down')));
+  if (!rows.length) box.appendChild(mk('div', 'empty', !MKTS.length ? T('mkt.loading') :
+    KIND === 'fav' && !q ? T('mkt.no_fav') : T('mkt.none')));
   rows.forEach(function (m) {
     var r = mk('button', 'mkt'), mid = mk('div', 'mid'), px = mk('div', 'px'), head = mk('div', 'tags');
-    r.appendChild(logo(mk('span', 'mono'), m.symbol));
+    var lg = logo(mk('span', 'mono'), m.symbol);
+    r.appendChild(lg);
     head.appendChild(mk('span', 'sym', short(m.symbol)));
     if (m.max_leverage) head.appendChild(mk('span', 'lev', m.max_leverage + '×'));     /* только если поле есть в /v1/instruments */
     mid.appendChild(head);
-    var pm = pub(m), line = pubLine(pm);                 /* цена — общий поток; нет — пусто, не «—» */
-    mid.appendChild(mk('div', 'sub', line || (isTradfi(m) ? 'TradFi' : 'крипта')));
-    if (pm && pm.p) px.appendChild(mk('b', '', price(pm.p)));
-    var c = ch(m);
-    if (c != null) px.appendChild(mk('span', c >= 0 ? 'up' : 'down', pct(c)));       /* нет данных — нет строки */
+    var sub = mk('div', 'sub'), b = mk('b'), c = mk('span');
+    mid.appendChild(sub); px.appendChild(b); px.appendChild(c);
     r.appendChild(mid); r.appendChild(px);
     r.onclick = function () { SYM = m.symbol; store('vtrade.sym', SYM); tab('t-trade'); };
     box.appendChild(r);
+    MROWS[m.symbol] = { sub: sub, px: b, ch: c, logo: lg, iconed: !!ICONS };
+    fillMkt(m);
   });
+  MROWS_KEY = mktSetKey();
+  if (keepY != null) window.scrollTo(0, keepY);
 }
+function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, $('m-q').value.trim(), SORT, DIR, FAV.join()].join(':'); }
 
 /* ═══ СДЕЛКА: график, размер, Лонг/Шорт ═══ */
 var CHART = null, SERIES = null, MARKLINE = null, TF = '15m', USD = 500;
@@ -824,8 +1237,7 @@ function chartInit() {
     grid: { vertLines: { color: 'rgba(255,255,255,.03)' }, horzLines: { color: 'rgba(255,255,255,.04)' } },
     crosshair: { vertLine: { color: 'rgba(217,81,239,.4)', labelBackgroundColor: '#D951EF' },
                  horzLine: { color: 'rgba(217,81,239,.4)', labelBackgroundColor: '#D951EF' } },
-    localization: { locale: 'ru-RU', priceFormatter: function (p) {
-      return p.toLocaleString('ru-RU', { maximumFractionDigits: Math.abs(p) >= 100 ? 2 : 6 }); } },
+    localization: { locale: LOC, priceFormatter: function (p) { return price(p, SYM); } },
     timeScale: { timeVisible: true, secondsVisible: false, borderVisible: false }, rightPriceScale: { borderVisible: false } });
   /* На оси одна цена — линия mark Variational; последняя свеча опорного источника не подписывается. */
   SERIES = CHART.addCandlestickSeries({ upColor: '#3FD9A0', downColor: '#FF6B86', wickUpColor: '#3FD9A0',
@@ -836,41 +1248,44 @@ function chartInit() {
 async function chartLoad() {
   txt($('d-sym'), SYM); drawPair(); drawStar(); drawTradeSide();
   chartInit();
-  if (!SERIES) return txt($('src'), 'График не загрузился (библиотека недоступна).');
+  if (!SERIES) return txt($('src'), T('chart.nolib'));
   try {
     var r = await fetch(API_BASE + '/vapi/candles?sym=' + encodeURIComponent(short(SYM)) + '&tf=' + TF);
     var j = await r.json();
     if (!r.ok || !j.candles) throw new Error(j.detail || j.error || r.status);
     SERIES.setData(j.candles.map(function (c) { return { time: c.t, open: c.o, high: c.h, low: c.l, close: c.c }; }));
     CHART.timeScale().fitContent();
-    txt($('src'), j.label || '');
+    txt($('src'), dx(j.label, candleLabel(j)) || '');
   } catch (e) {
     SERIES.setData([]);
-    txt($('src'), 'Свечей по ' + short(SYM) + ' нет у опорного источника (' + e.message + '). Цена Variational — справа вверху.');
+    txt($('src'), T('chart.nocandles', { s: short(SYM), why: dx(e.message, '?') }));
   }
   drawMark();
 }
+/* Подпись свечей для en: подпись Worker'а русская — та же по источнику из словаря. */
+function candleLabel(j) { var k = 'src.c.' + j.source;
+  return Object.prototype.hasOwnProperty.call(L, k) ? T(k, { code: j.code }) : ''; }
 /* Цена на экране сделки: mark ТЕСТНЕТА выбранной пары (book, раз в 3 с) — по нему
    исполнится заявка. Его нет (вес занят) — цена общего потока мейннета, с подписью. */
 function testMark() { var x = BOOK && BOOK.mark; return x && x.symbol === SYM ? x : null; }
 function curPrice() { var t = testMark(), p = pub(mkt(SYM) || { symbol: SYM }); return num(t ? t.mark : p && p.p); }
 function drawMark() {
   var m = mkt(SYM) || { symbol: SYM }, t = testMark(), p = pub(m), v = curPrice();
-  txt($('d-mark'), v != null ? price(v) : '');
-  txt($('d-idx'), t ? (t.index != null ? 'индекс ' + price(t.index) : 'mark тестнета') :
-      p && p.p ? 'цена мейннета' : (PUB_DOWN ? 'цены временно недоступны' : ''));
+  txt($('d-mark'), v != null ? price(v, SYM) : '');
+  txt($('d-idx'), t ? (t.index != null ? T('trade.index', { p: price(t.index, SYM) }) : T('trade.mark_test')) :
+      p && p.p ? T('trade.mainnet_px') : (PUB_DOWN ? T('mkt.prices_down') : ''));
   var c = ch(m), e = txt($('d-ch'), c == null ? '' : pct(c)); e.className = c == null ? '' : (c >= 0 ? 'up' : 'down');
   /* Владельцу — расхождение тестнета и мейннета числом (ТЗ 30.11 §2.3: решить отдельно). */
   var cmp = $('d-cmp');
   if (myUid() === OWNER_UID && t && p && p.p) {
     var d = (num(t.mark) / p.p - 1) * 100;
-    txt(cmp, 'тестнет ' + price(t.mark) + ' · мейннет ' + price(p.p) + ' · ' + pct(d)); cmp.style.display = 'block';
+    txt(cmp, T('trade.cmp', { a: price(t.mark, SYM), b: price(p.p, SYM), d: pct(d) })); cmp.style.display = 'block';
   } else { txt(cmp, ''); cmp.style.display = 'none'; }
   drawUnits();
   if (SERIES && v != null) {
     if (MARKLINE) SERIES.removePriceLine(MARKLINE);
     MARKLINE = SERIES.createPriceLine({ price: v, color: '#D951EF', lineWidth: 1, lineStyle: 2, axisLabelVisible: true,
-                                        title: t ? 'mark Variational' : 'Variational (мейннет)' });
+                                        title: t ? T('chart.mark_t') : T('chart.mark_main') });
   }
 }
 function symLev() {
@@ -881,17 +1296,17 @@ function drawTradeSide() {
   var a = (BOOK && BOOK.account) || {}, av = num(a.available), lev = symLev(), m = mkt(SYM) || { symbol: SYM };
   SMAX = Math.max(100, Math.min(100000, av != null ? av * (lev || 50) : 5000));
   $('d-slide').value = String(toPos(USD));
-  txt($('d-kind'), (lev ? 'плечо ' + lev + '×' : m.max_leverage ? 'плечо до ' + m.max_leverage + '×' : (isTradfi(m) ? 'TradFi' : 'крипта')) + ' · без комиссии');
+  txt($('d-kind'), (lev ? T('trade.lev', { x: lev }) : m.max_leverage ? T('trade.lev_max', { x: m.max_leverage }) : (isTradfi(m) ? 'TradFi' : T('mkt.crypto_l'))) + T('trade.nofee'));
   txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill();
 }
 function drawUnits() { var mk_ = curPrice();
-  txt($('d-units'), mk_ ? '≈ ' + (USD / mk_).toLocaleString('ru-RU', { maximumSignificantDigits: 4 }) + ' ' + short(SYM) : ''); }
+  txt($('d-units'), mk_ ? '≈ ' + nfmt(USD / mk_, { maximumSignificantDigits: 4 }) + ' ' + short(SYM) : ''); }
 function drawStar() { var on = FAV.indexOf(SYM) >= 0, p = $('d-star').querySelector('svg');
   p.setAttribute('fill', on ? '#E2B35A' : 'none'); p.setAttribute('stroke', on ? '#E2B35A' : '#6F7A90'); }
 $('d-star').onclick = function () { var i = FAV.indexOf(SYM);
   if (i >= 0) FAV.splice(i, 1); else FAV.push(SYM); store('vtrade.fav', JSON.stringify(FAV)); drawStar();
-  toast(i >= 0 ? short(SYM) + ' убрана из «Мои»' : short(SYM) + ' добавлена в «Мои»', 2000, 'ok'); };
+  toast(T(i >= 0 ? 'trade.fav_off' : 'trade.fav_on', { s: short(SYM) }), 2000, 'ok'); };
 $('d-pick').onclick = function () { tab('t-mkt'); };
 document.querySelectorAll('#d-tf button').forEach(function (b) {
   b.onclick = function () { TF = b.dataset.tf;
@@ -906,7 +1321,7 @@ function fromPos(pos) { var v = 10 * Math.pow(SMAX / 10, pos / 1000), step = v <
 function slideFill() { var s = $('d-slide'); s.style.setProperty('--p', (s.value / 10) + '%'); }
 function setUsd(v, from) {
   USD = Math.max(1, Math.min(100000, Math.round(+String(v).replace(/\s/g, '').replace(',', '.') || 0)));
-  if (from !== 'input') $('d-usd').value = USD.toLocaleString('ru-RU');
+  if (from !== 'input') $('d-usd').value = nfmt(USD);
   if (from !== 'slide') $('d-slide').value = String(toPos(USD));
   document.querySelectorAll('#d-pre button').forEach(function (x) { x.classList.toggle('on', +x.dataset.u === USD); });
   var lev = symLev(); txt($('d-margin'), lev ? money(USD / lev) : '—');
@@ -914,7 +1329,7 @@ function setUsd(v, from) {
 }
 $('d-slide').oninput = function () { setUsd(fromPos(+this.value), 'slide'); };
 $('d-usd').oninput = function () { if (this.value) setUsd(this.value, 'input'); };
-$('d-usd').onblur = function () { this.value = USD.toLocaleString('ru-RU'); };
+$('d-usd').onblur = function () { this.value = nfmt(USD); };
 document.querySelectorAll('#d-pre button').forEach(function (b) { b.onclick = function () { setUsd(b.dataset.u); }; });
 /* ═══ СДЕЛКА В ОДНО НАЖАТИЕ (ТЗ 30.11 §1) ═══
    «Лонг»/«Шорт» сразу шлют заявку; карточка — только если включено «Подтверждать сделки»
@@ -928,7 +1343,7 @@ var OWNER_UID = 360135907;            /* замер «принята за · п�
 function myUid() { try { if (IN_TG) return +TG.initDataUnsafe.user.id; } catch (e) {} return +(AUTH.uid || 0); }
 var SENDING = false, FOLLOW = null;
 function lockTrade(on) { SENDING = on; $('b-long').disabled = on; $('b-short').disabled = on; }
-function sec(ms) { return (ms / 1000).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' с'; }
+function sec(ms) { return T('unit.s', { n: nfmt(ms / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); }
 function stat(kind, line, tm) {
   ['d-stat', 'pos-stat'].forEach(function (id) {
     var e = $(id); e.textContent = ''; e.className = 'tstat' + (kind ? ' on ' + kind : '');
@@ -940,9 +1355,9 @@ function stat(kind, line, tm) {
 function timing(f, tPos) {
   if (myUid() !== OWNER_UID) return '';
   var t = f.t || {}, net = (t.reads || []).length;
-  return 'принята за ' + sec(f.tAcc) + (tPos != null ? ' · позиция за ' + sec(tPos) : '') +
-    (t.total_ms != null ? '\nsigner: до заявки ' + t.prep_ms + ' мс (' + (net ? 'чтений сети ' + net : 'всё из кэша') +
-     '), заявка ' + t.order_ms + ' мс, новых соединений ' + t.new_conns : '');
+  return T('tm.acc', { t: sec(f.tAcc) }) + (tPos != null ? T('tm.pos', { t: sec(tPos) }) : '') +
+    (t.total_ms != null ? T('tm.signer', { prep: t.prep_ms, net: net ? T('tm.net', { n: net }) : T('tm.cache'),
+                                           order: t.order_ms, conns: t.new_conns }) : '');
 }
 /* Каждое чтение book (своё и обычный такт) проверяет, не пришла ли ждущая позиция. */
 function onBook(b, askedAt) {
@@ -951,7 +1366,7 @@ function onBook(b, askedAt) {
   if (askedAt != null && askedAt < f.t0 + f.tAcc) return;   /* чтение начато до приёма заявки */
   /* signer прекратил внеочередные чтения (вес ≤ 4, пауза площадки): «обновлю позже» —
      один раз; позицию дальше ловит обычный такт. Приходит и с отказом book. */
-  if (b.pending_note && !f.later) { f.later = true; stat('wait', 'Заявка принята · ' + b.pending_note, timing(f, null)); }
+  if (b.pending_note && !f.later) { f.later = true; stat('wait', T('trade.acc_note', { note: dx(b.pending_note, T('note.confirm_later')) }), timing(f, null)); }
   if (!b.ok) return;
   var hit = b.confirmed && b.confirmed.cid === f.cid;
   var p = (b.positions || []).filter(function (x) { return x.symbol === f.sym; })[0];
@@ -959,9 +1374,9 @@ function onBook(b, askedAt) {
   if (!hit) return;
   FOLLOW = null;
   var tPos = performance.now() - f.t0;
-  if (f.verb === 'open' && p) stat('ok', (p.side === 'long' ? 'Лонг ' : 'Шорт ') + short(f.sym) + ': ' + qty(p.size) + ' по ' + price(p.entry), timing(f, tPos));
-  else stat('ok', f.sym === '*' ? 'Ручные позиции закрыты' :
-            short(f.sym) + (f.verb === 'open' ? ': позиция открыта' : ': позиция закрыта'), timing(f, tPos));
+  if (f.verb === 'open' && p) stat('ok', T(p.side === 'long' ? 'trade.done_long' : 'trade.done_short', { s: short(f.sym), q: qty(p.size), p: price(p.entry, f.sym) }), timing(f, tPos));
+  else stat('ok', f.sym === '*' ? T('pos.all_closed') :
+            T(f.verb === 'open' ? 'trade.opened' : 'trade.closed', { s: short(f.sym) }), timing(f, tPos));
 }
 /* Сроки — те же, что у signer'а (CONFIRM_SCHEDULE_S): 1, 1, 2, 3, 5 с от приёма, пять
    внеочередных book, не больше: позиции стоят 2 веса при 60 на ключ (Ren 30.11). Дальше —
@@ -970,7 +1385,7 @@ var CONFIRM_STEPS = [1000, 1000, 2000, 3000, 5000];
 async function follow(f) {
   FOLLOW = f;
   setTimeout(function () {
-    if (FOLLOW === f) { FOLLOW = null; stat('wait', 'Заявка принята, позиция пока не видна: она появится в «Позициях», итог — в «Истории».', timing(f, null)); }
+    if (FOLLOW === f) { FOLLOW = null; stat('wait', T('trade.later'), timing(f, null)); }
   }, 30000);
   for (var i = 0; i < CONFIRM_STEPS.length; i++) {
     await new Promise(function (res) { setTimeout(res, CONFIRM_STEPS[i]); });
@@ -982,12 +1397,12 @@ async function sendOpen(side, n) {
   if (SENDING) return;
   lockTrade(true);
   var t0 = performance.now(), sym = SYM, usd = USD;
-  stat('wait', (side === 'buy' ? 'Лонг ' : 'Шорт ') + short(sym) + ' на ' + money(usd, 0) + ': отправляю…');
+  stat('wait', T(side === 'buy' ? 'trade.send_long' : 'trade.send_short', { s: short(sym), u: money(usd, 0) }));
   var r = await call('open', { symbol: sym, side: side, usd: usd, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
   lockTrade(false);
-  if (!r.ok) return stat('err', 'Сделка не открыта: ' + (r.detail || '?'));
+  if (!r.ok) return stat('err', T('trade.not_opened', { why: errText(r, '?') }));
   var f = { sym: sym, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'open' };
-  stat('wait', (r.duplicate ? 'Эта сделка уже отправлена' : 'Заявка принята') + ' · исполняется…', timing(f, null));
+  stat('wait', T(r.duplicate ? 'trade.dup' : 'trade.accepted') + T('trade.executing'), timing(f, null));
   if (r.position_read) { onBook({ ok: true, confirmed: { cid: f.cid }, positions: (BOOK && BOOK.positions) || [] }); return tick(true); }
   follow(f);
 }
@@ -1011,17 +1426,17 @@ async function confirmTrade(side) {
   var btn = $(side === 'buy' ? 'b-long' : 'b-short'); btn.disabled = true;
   var q = await call('quote', { symbol: SYM, side: side, usd: USD }).catch(function (e) { return { ok: false, detail: e.message }; });
   btn.disabled = false;
-  if (!q.ok) return toast(q.detail || 'карточка не собралась', 6000, 'err');
+  if (!q.ok) return toast(errText(q, T('trade.card_fail')), 6000, 'err');
   if (q.leverage) LEV[q.symbol] = q.leverage;
   var box = mk('div'), n = nonce();
-  box.appendChild(mk('div', 'sh-t', 'Подтвердите сделку'));
-  box.appendChild(mk('div', 'sh-s', 'Рыночная заявка: исполнится по цене площадки в пределах проскальзывания.'));
-  kv(box, 'Пара', q.symbol); kv(box, 'Сторона', side === 'buy' ? 'Лонг' : 'Шорт', side === 'buy' ? 'up' : 'down');
-  kv(box, 'Размер', '$' + (+q.usd).toLocaleString('ru-RU') + ' · ' + qty(q.size) + ' ' + short(q.symbol));
-  kv(box, 'Текущая mark', price(q.mark)); kv(box, 'Проскальзывание', 'до ' + (+q.max_slippage * 100) + ' %');
-  kv(box, 'Оценка маржи', q.margin_usd ? money(q.margin_usd) + ' при плече ' + q.leverage + '×' : 'не прочитана');
-  kv(box, 'Комиссия', '$0', 'up');
-  sheet(box, [['Отмена', null], ['Подтвердить', function () { sendOpen(side, n); },
+  box.appendChild(mk('div', 'sh-t', T('trade.confirm_t')));
+  box.appendChild(mk('div', 'sh-s', T('trade.confirm_s')));
+  kv(box, T('mkt.pair'), q.symbol); kv(box, T('trade.side'), T(side === 'buy' ? 'trade.long' : 'trade.short'), side === 'buy' ? 'up' : 'down');
+  kv(box, T('trade.size'), '$' + nfmt(+q.usd) + ' · ' + qty(q.size) + ' ' + short(q.symbol));
+  kv(box, T('trade.cur_mark'), price(q.mark, q.symbol)); kv(box, T('trade.slippage'), T('trade.upto', { v: (+q.max_slippage * 100) }));
+  kv(box, T('trade.margin_est'), q.margin_usd ? T('trade.margin_at', { m: money(q.margin_usd), x: q.leverage }) : T('hist.unread'));
+  kv(box, T('trade.fee'), '$0', 'up');
+  sheet(box, [[T('common.cancel'), null], [T('trade.confirm_btn'), function () { sendOpen(side, n); },
               'go ' + (side === 'buy' ? 'long' : 'short')]]);
 }
 
@@ -1041,14 +1456,14 @@ var BOT = 'harecrypta_digest_bot';
 function notePause(b) {
   if (b && b.paused_s > 0) PAUSE_UNTIL = Date.now() + b.paused_s * 1000;
   else if (b && b.paused_s === 0) PAUSE_UNTIL = 0;
-  if (b && 'proxy_down' in b) PROXY_NOTE = b.proxy_down ? (b.proxy_note || 'Прокси не отвечает') : '';
+  if (b && 'proxy_down' in b) PROXY_NOTE = b.proxy_down ? errText({ rule: 'proxy_down', detail: b.proxy_note }, T('pause.proxy_dead')) : '';
   drawPause();
 }
 function drawPause() {
-  var left = Math.ceil((PAUSE_UNTIL - Date.now()) / 1000), s = left > 0 ? 'площадка просит паузу, ещё ' + left + ' с' : '';
-  if (PROXY_NOTE) s = PROXY_NOTE + '. В боте: /variational, кнопка «Подключить»';
+  var left = Math.ceil((PAUSE_UNTIL - Date.now()) / 1000), s = left > 0 ? T('pause.venue', { n: left }) : '';
+  if (PROXY_NOTE) s = T('pause.proxy', { note: PROXY_NOTE });
   var age = BOOK ? Math.max(0, Math.round((BOOK.age_s || 0) + (Date.now() - BOOK_AT) / 1000)) : 0;
-  txt($('p-pause'), [s, BOOK && (BOOK.stale || age >= 10) ? 'обновлено ' + age + ' с назад' : ''].filter(Boolean).join(' · '));
+  txt($('p-pause'), [s, BOOK && (BOOK.stale || age >= 10) ? T('common.ago', { n: age }) : ''].filter(Boolean).join(' · '));
   txt($('pos-note'), s);
   var rc = $('b-reconnect');
   if (rc) rc.style.display = PROXY_NOTE && /^[A-Za-z0-9_]{3,}$/.test(BOT) ? 'inline-flex' : 'none';
@@ -1062,9 +1477,12 @@ $('b-reconnect').onclick = function () {
 function drawAge() {
   if (!BOOK) return txt($('pos-age'), '');
   var age = Math.max(0, Math.round((BOOK.age_s || 0) + (Date.now() - BOOK_AT) / 1000));
-  txt($('pos-age'), 'обновлено ' + (age < 2 ? 'только что' : age + ' с назад'));
+  txt($('pos-age'), age < 2 ? T('common.just_now') : T('common.ago', { n: age }));
 }
 function drawPos() {
+  /* Человек вводит TP или SL — карточки не пересобираются (раз в 3 с стёрли бы ввод). */
+  var ae = document.activeElement;
+  if (ae && ae.dataset && ae.dataset.tpsl && $('pos-list').contains(ae)) { drawAge(); return; }
   var box = $('pos-list'); box.textContent = '';
   var all = (BOOK && BOOK.positions) || [];
   var not = all.reduce(function (s, p) { return s + (num(p.notional_usd) || 0); }, 0);
@@ -1072,16 +1490,16 @@ function drawPos() {
   txt($('pos-n'), all.length); txt($('pos-not'), all.length ? money(not, 0) : '—');
   var pe = txt($('pos-pnl'), all.length ? signed(pnl) : '—'); pe.className = 'sumv ' + (all.length ? cls(pnl) : 'dim');
   var ps = all.filter(function (p) { return PF === 'all' || p.owner === PF; });
-  if (!ps.length) box.appendChild(mk('div', 'empty', all.length ? 'В этом фильтре позиций нет.' : 'Позиций нет.'));
+  if (!ps.length) box.appendChild(mk('div', 'empty', all.length ? T('pos.none_f') : T('pos.none')));
   ps.forEach(function (p) {
     p.leverage && (LEV[p.symbol] = p.leverage);
     var c = mk('div', 'pcard' + (p.owner === 'strategy' ? ' strat' : '')), head = mk('div', 'phead');
     head.appendChild(logo(mk('span', 'mono'), p.symbol));
     var mid = mk('div', 'mid'), tags = mk('div', 'tags');
     tags.appendChild(mk('span', 'sym', short(p.symbol)));
-    tags.appendChild(mk('span', 'tag ' + (p.side === 'long' ? 'long' : 'short'), p.side === 'long' ? 'ЛОНГ' : 'ШОРТ'));
+    tags.appendChild(mk('span', 'tag ' + (p.side === 'long' ? 'long' : 'short'), T(p.side === 'long' ? 'pos.long_tag' : 'pos.short_tag')));
     tags.appendChild(mk('span', 'tag ' + (p.owner === 'strategy' || p.owner === 'manual' ? p.owner : 'other'),
-                        p.owner === 'strategy' ? 'стратегия' : p.owner === 'manual' ? 'ручная' : 'хозяин не прочитан'));
+                        p.owner === 'strategy' ? T('own.strategy') : p.owner === 'manual' ? T('own.manual') : T('own.unknown')));
     mid.appendChild(tags);
     mid.appendChild(mk('div', 'sub', qty(p.size) + ' ' + short(p.symbol) + ' · ' + money(p.notional_usd)));
     head.appendChild(mid);
@@ -1090,18 +1508,24 @@ function drawPos() {
     if (basis > 0 && u != null) right.appendChild(mk('span', '', pct(u / basis * 100)));
     head.appendChild(right); c.appendChild(head);
     var g = mk('div', 'pgrid');
-    [['Вход', price(p.entry)], ['Mark', price(p.mark)], ['Ликвидация', p.liquidation ? price(p.liquidation) : '—']].forEach(function (x) {
+    [[T('pos.entry'), price(p.entry, p.symbol)], [T('pos.mark'), price(p.mark, p.symbol)], [T('pos.liq'), p.liquidation ? price(p.liquidation, p.symbol) : '—']].forEach(function (x) {
       var d = mk('div'); d.appendChild(mk('div', 'dim', x[0])); d.appendChild(mk('b', '', x[1])); g.appendChild(d); });
     /* Плечо и фандинг — только если площадка их отдала в /v1/positions. */
-    if (p.leverage) { var d1 = mk('div'); d1.appendChild(mk('div', 'dim', 'Плечо')); d1.appendChild(mk('b', '', p.leverage + '×')); g.appendChild(d1); }
-    if (p.cum_funding != null && p.cum_funding !== '') { var d2 = mk('div'); d2.appendChild(mk('div', 'dim', 'Фандинг'));
+    if (p.leverage) { var d1 = mk('div'); d1.appendChild(mk('div', 'dim', T('pos.lev'))); d1.appendChild(mk('b', '', p.leverage + '×')); g.appendChild(d1); }
+    if (p.cum_funding != null && p.cum_funding !== '') { var d2 = mk('div'); d2.appendChild(mk('div', 'dim', T('pos.fund')));
       d2.appendChild(mk('b', cls(p.cum_funding), signed(p.cum_funding))); g.appendChild(d2); }
     c.appendChild(g);
     if (p.owner === 'manual') {
-      var b = mk('button', 'closebtn', 'Закрыть'); b.onclick = function () { askClose(p, b); }; c.appendChild(b);
+      /* Ren 01.12 (§7): закрыть часть или целиком; TP — заявкой на площадке, SL — наш сторож. */
+      var row = mk('div', 'closerow');
+      [['0.25', '25 %'], ['0.5', '50 %'], ['1', T('pos.close_full')]].forEach(function (x) {   /* доли signer'а: 0.25, 0.5, 1 */
+        var b = mk('button', 'closebtn hit', x[1]); b.dataset.share = x[0];
+        b.onclick = function () { askClose(p, b, b.dataset.share); }; row.appendChild(b); });
+      c.appendChild(row);
+      c.appendChild(tpslBox(p));
     } else if (p.owner === 'strategy') {
       var l = mk('div', 'lock'); l.appendChild(svg(LOCK, '#84CBCD'));
-      l.appendChild(mk('span', '', 'Ведёт тест-стратегия: закроет сама или «Стоп» на «Портфеле»')); c.appendChild(l);
+      l.appendChild(mk('span', '', T('pos.strat_lock'))); c.appendChild(l);
     }
     box.appendChild(c);
   });
@@ -1111,28 +1535,73 @@ function drawPos() {
   drawAge();
 }
 /* Закрыть одну позицию — тоже в одно нажатие; карточка — по той же настройке. */
-async function sendClose(p, n, btn) {
+async function sendClose(p, n, btn, share) {
   if (SENDING) return;
-  lockTrade(true); if (btn) { btn.disabled = true; txt(btn, 'Закрываю…'); }
-  var t0 = performance.now();
-  var r = await call('close', { symbol: p.symbol, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
-  lockTrade(false); if (btn) { btn.disabled = false; txt(btn, 'Закрыть'); }
-  if (r.gone) { dropPos(p.symbol); return stat('wait', 'Позиции по ' + short(p.symbol) + ' уже нет.'); }
-  if (!r.ok) return stat('err', 'Не закрыта: ' + (r.detail || '?'));
+  var label = btn ? btn.textContent : '';
+  lockTrade(true); if (btn) { btn.disabled = true; txt(btn, T('pos.closing')); }
+  var t0 = performance.now(), args = { symbol: p.symbol, nonce: n };
+  if (share && share !== '1') args.share = share;
+  var r = await call('close', args).catch(function (e) { return { ok: false, detail: e.message }; });
+  lockTrade(false); if (btn) { btn.disabled = false; txt(btn, label || T('common.close')); }
+  if (r.gone) { dropPos(p.symbol); return stat('wait', T('pos.gone', { s: short(p.symbol) })); }
+  if (!r.ok) return stat('err', T('pos.not_closed', { why: errText(r, '?') }));
   var f = { sym: p.symbol, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'close' };
-  stat('wait', 'Закрытие ' + short(p.symbol) + ' принято · исполняется…', timing(f, null));
+  stat('wait', share && share !== '1' ? T('pos.closing_part', { n: Math.round(+share * 100), s: short(p.symbol) }) : T('pos.closing_full', { s: short(p.symbol) }), timing(f, null));
   if (r.position_read) { onBook({ ok: true, confirmed: { cid: f.cid }, positions: [] }); return tick(true); }
   follow(f);
 }
-function askClose(p, btn) {
-  var n = nonce();
-  if (!CONFIRM) return sendClose(p, n, btn);
+function askClose(p, btn, share) {
+  var n = nonce(), part = share && share !== '1';
+  if (!CONFIRM) return sendClose(p, n, btn, share);
   var box = mk('div');
-  box.appendChild(mk('div', 'sh-t', 'Закрыть ' + p.symbol + ' целиком?'));
-  box.appendChild(mk('div', 'sh-s', 'Рыночная заявка только на уменьшение (reduce_only).'));
-  kv(box, 'Позиция', (p.side === 'long' ? 'лонг ' : 'шорт ') + qty(p.size) + ' ' + short(p.symbol));
-  kv(box, 'PnL сейчас', signed(p.upnl_usd), cls(p.upnl_usd));
-  sheet(box, [['Отмена', null], ['Закрыть', function () { sendClose(p, n, btn); }, 'go red']]);
+  box.appendChild(mk('div', 'sh-t', T(part ? 'pos.ask_part' : 'pos.ask_full', { n: Math.round(+share * 100), s: p.symbol })));
+  box.appendChild(mk('div', 'sh-s', T('pos.ask_desc')));
+  kv(box, T('pos.pos'), T(p.side === 'long' ? 'pos.long_q' : 'pos.short_q', { q: qty(p.size), s: short(p.symbol) }));
+  kv(box, T('pos.pnl_now'), signed(p.upnl_usd), cls(p.upnl_usd));
+  sheet(box, [[T('common.cancel'), null], [T('common.close'), function () { sendClose(p, n, btn, share); }, 'go red']]);
+}
+/* TP и SL ручной позиции (Ren 01.12). TP — условная заявка на площадке (сработает и без нас),
+   SL — стоп на нашей стороне: signer следит за mark и закрывает по рынку. Так и подписано. */
+var TPSL_DRAFT = {};
+function pxIn(v) { return String(v || '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'); }   /* «145,5» -> «145.5» */
+var SL_NOTE = T('tpsl.sl_note');
+function tpslBox(p) {
+  var b = mk('div', 'tpsl'), d = TPSL_DRAFT[p.symbol] || {};
+  var have = [p.tp ? 'TP ' + price(p.tp, p.symbol) : '', p.sl ? 'SL ' + price(p.sl, p.symbol) : ''].filter(Boolean);
+  b.appendChild(mk('div', '', have.length ? have.join(' · ') : T('tpsl.none')));
+  var row = mk('div', 'row'), tp = mk('input'), sl = mk('input'), go = mk('button', 'go hit', T('tpsl.save'));
+  [[tp, 'tp', T('tpsl.tp_ph')], [sl, 'sl', T('tpsl.sl_ph')]].forEach(function (x) {
+    x[0].type = 'text'; x[0].inputMode = 'decimal'; x[0].placeholder = x[2]; x[0].dataset.tpsl = x[1];
+    x[0].setAttribute('aria-label', x[2]);
+    x[0].value = d[x[1]] != null ? d[x[1]] : (p[x[1]] || '');
+    x[0].oninput = function () { (TPSL_DRAFT[p.symbol] = TPSL_DRAFT[p.symbol] || {})[x[1]] = x[0].value; };
+    row.appendChild(x[0]); });
+  go.onclick = function () { sendTpsl(p, tp.value, sl.value, go); };
+  row.appendChild(go); b.appendChild(row);
+  b.appendChild(mk('div', 'note', T('tpsl.note', { sl: dx(BOOK && BOOK.sl_note, '') || SL_NOTE })));
+  return b;
+}
+async function sendTpsl(p, tp, sl, btn) {
+  if (SENDING) return;
+  lockTrade(true); btn.disabled = true;
+  var r = await call('tpsl', { symbol: p.symbol, tp: pxIn(tp), sl: pxIn(sl), nonce: nonce() })
+    .catch(function (e) { return { ok: false, detail: e.message }; });
+  lockTrade(false); btn.disabled = false;
+  if (r.gone) { dropPos(p.symbol); return stat('wait', T('pos.gone', { s: short(p.symbol) })); }
+  if (!r.ok) return stat('err', T('tpsl.not_saved', { why: errText(r, '?') }));
+  delete TPSL_DRAFT[p.symbol];
+  p.tp = r.tp; p.sl = r.sl;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  toast(short(p.symbol) + ': ' + ([r.tp ? 'TP ' + price(r.tp, p.symbol) : '', r.sl ? 'SL ' + price(r.sl, p.symbol) : ''].filter(Boolean).join(' · ') || T('tpsl.cleared')), 3000, 'ok');
+  drawPos(); tick(true);
+}
+/* Стоп сработал (signer закрыл позицию по рынку) — тост один раз на событие. */
+var STOP_SEEN = {};
+function noteStops(b) {
+  ((b && b.stop_fired) || []).forEach(function (e) {
+    var k = e.symbol + ':' + e.t; if (STOP_SEEN[k]) return; STOP_SEEN[k] = 1;
+    toast(T('tpsl.fired', { s: short(e.symbol), m: price(e.mark, e.symbol), sl: price(e.sl, e.symbol) }), 8000, 'err');
+  });
 }
 /* Площадка сказала «позиции уже нет» — карточку убрать сразу, не ждать такта (Ren 30.11). */
 function dropPos(sym) {
@@ -1144,21 +1613,21 @@ function dropPos(sym) {
    подтверждение — как у одной сделки: «принято · исполняется…», позиции следующим book. */
 $('b-closeall').onclick = function () {
   var box = mk('div'), n = nonce();
-  box.appendChild(mk('div', 'sh-t', 'Закрыть все ручные позиции?'));
-  box.appendChild(mk('div', 'sh-s', 'Позиции стратегии останутся.'));
-  sheet(box, [['Отмена', null], ['Закрыть всё', async function () {
+  box.appendChild(mk('div', 'sh-t', T('pos.closeall_q')));
+  box.appendChild(mk('div', 'sh-s', T('pos.closeall_s')));
+  sheet(box, [[T('common.cancel'), null], [T('pos.close_all_btn'), async function () {
     if (SENDING) return;
     lockTrade(true); $('b-closeall').disabled = true;
     var t0 = performance.now();
     var r = await call('close_all', { nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
     lockTrade(false); $('b-closeall').disabled = false;
-    if (r.duplicate) return stat('wait', 'Закрытие уже отправлено — жду подтверждения площадки.');
-    if (!r.closed) return stat('err', 'Не закрыто: ' + (r.detail || '?'));
+    if (r.duplicate) return stat('wait', T('pos.dup'));
+    if (!r.closed) return stat('err', T('pos.not_closed_n', { why: errText(r, '?') }));
     var ok = r.closed.filter(function (x) { return x.ok || x.gone; }).length;
-    if (!r.closed.length) return stat('ok', 'Ручных позиций не было.');
-    var line = 'Закрытие принято: ' + ok + ' из ' + r.closed.length + (r.kept_strategy ? ' · позиций стратегии на месте: ' + r.kept_strategy : '');
+    if (!r.closed.length) return stat('ok', T('pos.no_manual'));
+    var line = T('pos.ca_acc', { ok: ok, n: r.closed.length }) + (r.kept_strategy ? T('pos.ca_kept', { n: r.kept_strategy }) : '');
     var f = { sym: '*', cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'close' };
-    stat('wait', line + ' · исполняется…', timing(f, null));
+    stat('wait', line + T('trade.executing'), timing(f, null));
     if (!r.accepted) return tick(true);
     follow(f);
   }, 'go red']]);
@@ -1166,19 +1635,19 @@ $('b-closeall').onclick = function () {
 
 /* ═══ СТАРТ ═══ */
 (async function start() {
-  if (!INTAKE) return gate('Страница открыта без адреса приёмника. Откройте «Торговлю» из бота.');
-  if (IN_TG && !API_BASE) return gate('Страница открыта без адреса бота. Откройте её из бота.');
+  if (!INTAKE) return gate(T('gate.no_intake'));
+  if (IN_TG && !API_BASE) return gate(T('gate.no_api'));
   try { await pass(); } catch (e) {
-    if (String(e.message) === 'nologin') return gate('Откройте «Торговлю» из бота: в Telegram кнопкой «Торговля», в браузере — ссылкой «Открыть в браузере» (действует 10 минут, один раз).');
+    if (String(e.message) === 'nologin') return gate(T('gate.open_from_bot_link'));
     return gate(String(e.message || e));
   }
   $('gate').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'grid';
   setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000); icons();
-  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawMkts(); drawMark(); } }).catch(function () {}); };
+  var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawMkts(true); drawMark(); } }).catch(function () {}); };
   pairs(); setInterval(pairs, 600000);   /* пары тестнета — раз в 10 минут, цен signer не читает */
 })();
 </script>
 </body>
 </html>
 
-<!-- icons:76414c6d3fba -->
+<!-- icons:b60b6dfdb335 -->

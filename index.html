@@ -246,7 +246,8 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <div class="bar" title="занято маржой: equity минус доступно"><i id="p-bar"></i></div>
     <div class="row eq-s"><span>Доступно <b id="p-av">—</b></span><span>Поддерж. маржа <b id="p-mm">—</b></span></div>
   </div>
-  <div class="foot" id="p-note" aria-live="polite"></div>
+  <div class="foot" id="p-pause" aria-live="polite"></div>
+  <div style="padding:6px 16px 0"><button class="chip hit" id="b-reconnect" style="display:none">Подключить новый прокси</button></div>
   <div class="tiles">
     <button class="tile" id="b-topos"><span class="ico gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2B35A" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span>Позиции</button>
     <button class="tile" id="b-hist"><span class="ico teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#84CBCD" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>История</button>
@@ -354,7 +355,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '4c18131277b8';
+var VERSION = '1c05971f198e';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -1032,18 +1033,32 @@ document.querySelectorAll('#pos-f button').forEach(function (b) {
 /* Пауза площадки (Ren 30.11): signer отдаёт последние известные данные и paused_s —
    на экране они остаются, рядом «обновлено N с назад» и ОДНА строка с отсчётом. */
 var PAUSE_UNTIL = 0;
+/* Прокси человека не отвечает (perp-1 #97, прод 01.12): signer сразу отдаёт последние данные
+   и proxy_down — на экране они остаются, ОДНА строка и кнопка «Подключить» (новый прокси
+   привязывается в боте: /variational, кнопка «Подключить»). Не прочерки и не ожидание. */
+var PROXY_NOTE = '';
+var BOT = 'harecrypta_digest_bot';
 function notePause(b) {
   if (b && b.paused_s > 0) PAUSE_UNTIL = Date.now() + b.paused_s * 1000;
   else if (b && b.paused_s === 0) PAUSE_UNTIL = 0;
+  if (b && 'proxy_down' in b) PROXY_NOTE = b.proxy_down ? (b.proxy_note || 'Прокси не отвечает') : '';
   drawPause();
 }
 function drawPause() {
   var left = Math.ceil((PAUSE_UNTIL - Date.now()) / 1000), s = left > 0 ? 'площадка просит паузу, ещё ' + left + ' с' : '';
+  if (PROXY_NOTE) s = PROXY_NOTE + '. В боте: /variational, кнопка «Подключить»';
   var age = BOOK ? Math.max(0, Math.round((BOOK.age_s || 0) + (Date.now() - BOOK_AT) / 1000)) : 0;
-  txt($('p-note'), [s, BOOK && (BOOK.stale || age >= 10) ? 'обновлено ' + age + ' с назад' : ''].filter(Boolean).join(' · '));
+  txt($('p-pause'), [s, BOOK && (BOOK.stale || age >= 10) ? 'обновлено ' + age + ' с назад' : ''].filter(Boolean).join(' · '));
   txt($('pos-note'), s);
+  var rc = $('b-reconnect');
+  if (rc) rc.style.display = PROXY_NOTE && /^[A-Za-z0-9_]{3,}$/.test(BOT) ? 'inline-flex' : 'none';
 }
 setInterval(drawPause, 1000);
+$('b-reconnect').onclick = function () {
+  var u = 'https://t.me/' + BOT;              /* в боте: /variational, кнопка «Подключить» */
+  try { if (IN_TG && TG.openTelegramLink) return TG.openTelegramLink(u); } catch (e) {}
+  window.open(u, '_blank');
+};
 function drawAge() {
   if (!BOOK) return txt($('pos-age'), '');
   var age = Math.max(0, Math.round((BOOK.age_s || 0) + (Date.now() - BOOK_AT) / 1000));

@@ -247,6 +247,32 @@ body.trade main{padding-bottom:0}
 .tpsl input{height:40px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
 .tpsl .go{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:800}
 .tpsl .note{margin-top:6px;font-size:11px;color:var(--dim)}
+.sharebtn{margin-top:10px;width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:13px;font-weight:800}
+.cardimg{display:block;width:100%;max-width:340px;margin:10px auto 0;border-radius:14px;aspect-ratio:1080/1350}
+.cardopts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--soft)}
+.cardopt{display:flex;align-items:center;gap:8px;min-height:36px}.cardopt input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.cardref{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.cardref input{height:40px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
+.cardref button{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--card2);color:var(--soft);font:inherit;font-weight:800}
+.cardacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}
+.cardacts button{height:44px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:800}
+.hrow .share{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:12px;font-weight:700;margin-top:4px}
+.tpsl .prev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tpsl .prev span:empty{visibility:hidden}
+.slrow{display:flex;align-items:center;gap:8px}
+.slrow input[type=range]{flex:1;min-width:0}
+.tpslchip{flex:none;height:26px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--soft);font:inherit;font-size:11px;font-weight:700;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpslchip.set{border-color:rgba(217,81,239,.6);color:var(--text)}
+.tpslpop{position:absolute;left:6px;right:6px;bottom:8px;z-index:4;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+.tpslpop.on{display:block}
+.tpslpop .t{font-weight:700;font-size:13px;margin-bottom:8px}
+.tpslpop .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tpslpop input{height:40px;min-width:0;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
+.tpslpop .pv{font-size:10.5px;font-weight:700;margin-top:3px;min-height:14px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.1px}
+.tpslpop .note{font-size:11px;color:var(--dim);margin-top:6px}
+.tpslpop .b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tpslpop .b button{height:40px;border-radius:10px;border:0;font:inherit;font-size:13px;font-weight:800;background:var(--card2);color:var(--soft)}
+.tpslpop .b .go{background:var(--acc);color:#fff}
 .lock{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(132,203,205,.08);
   font-size:12px;color:var(--teal-t)}
 .wide-red{width:calc(100% - 32px);margin:14px 16px 0;height:48px;border-radius:16px;border:1px solid rgba(255,107,134,.4);
@@ -370,6 +396,13 @@ nav button.on{color:var(--acc-t);font-weight:700}
       <button class="fsbtn hit" id="d-full" aria-label="На весь экран" data-t-aria="trade.full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="tstat ov-stat" id="d-stat" aria-live="polite"></div>
+    <div class="tpslpop" id="d-tpsl">
+      <div class="t" data-t="tpsl.title">TP и SL при открытии</div>
+      <div class="g"><div><input type="text" id="d-tp" inputmode="decimal" placeholder="TP, цена" data-t-ph="tpsl.tp_ph" aria-label="TP, цена" data-t-aria="tpsl.tp_ph"><div class="pv up" id="d-tp-pv"></div></div>
+        <div><input type="text" id="d-sl" inputmode="decimal" placeholder="SL, цена" data-t-ph="tpsl.sl_ph" aria-label="SL, цена" data-t-aria="tpsl.sl_ph"><div class="pv down" id="d-sl-pv"></div></div></div>
+      <div class="note" id="d-tpsl-note" data-t="tpsl.open_note">Поставятся сразу после открытия позиции. % — от маржи.</div>
+      <div class="b"><button class="hit" id="d-tpsl-clear" data-t="tpsl.clear">Снять</button><button class="go hit" id="d-tpsl-ok" data-t="tpsl.done">Готово</button></div>
+    </div>
     <div class="ov-bot"><div class="pstrip" id="d-strip"></div><div class="cmp" id="d-cmp" style="display:none"></div><div id="src"></div></div>
   </div>
   <div class="sizebar">
@@ -379,7 +412,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
         <button class="pre hit" data-u="100">$100</button><button class="pre hit on" data-u="500">$500</button><button class="pre hit" data-u="1000">$1k</button><button class="pre hit" data-u="5000">$5k</button>
       </div>
     </div>
-    <input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком" data-t-aria="trade.size_slider">
+    <div class="slrow"><input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком" data-t-aria="trade.size_slider"><button class="tpslchip hit" id="d-tpsl-btn" data-t="tpsl.chip">TP/SL</button></div>
     <div class="info"><span data-t="trade.margin">Маржа</span> <b id="d-margin">—</b><span class="sep"> · </span><span data-t="trade.slip">Проскальз.</span> <b data-t="trade.slip_v">до 1 %</b><span class="sep"> · </span><span data-t="trade.fee">Комиссия</span> <b class="up">$0</b></div>
   </div>
   <div class="ls"><button class="long" id="b-long"><span data-t="trade.long">Лонг</span><small data-t="trade.long_sub">рост цены</small></button><button class="short" id="b-short"><span data-t="trade.short">Шорт</span><small data-t="trade.short_sub">падение цены</small></button></div>
@@ -414,7 +447,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '7826169e23d3';
+var VERSION = 'a12d4ab3b4a8';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -687,6 +720,43 @@ var L = {
   'pos.ca_kept': [' · позиций стратегии на месте: {n}', ' · strategy positions kept: {n}'],
   /* TP и SL */
   'tpsl.none': ['TP и SL не заданы', 'TP and SL not set'],
+  'card.share': ['Поделиться', 'Share'],
+  'card.title': ['Карточка PnL', 'PnL card'],
+  'card.usd': ['Сумма в $', 'Amount in $'],
+  'card.ref': ['Реф. код', 'Referral code'],
+  'card.ref_ph': ['ваш код Variational', 'your Variational code'],
+  'card.ref_line': ['Реф. код: {c}', 'Referral code: {c}'],
+  'card.ref_saved': ['Код сохранён', 'Code saved'],
+  'card.ref_bad': ['Код не сохранён', 'Code not saved'],
+  'card.bot': ['Подпись бота', 'Bot tag'],
+  'card.to_chat': ['В чат', 'To chat'],
+  'card.story': ['В историю', 'To story'],
+  'card.download': ['Скачать', 'Download'],
+  'card.sending': ['Отправляю в чат…', 'Sending to chat…'],
+  'card.sent': ['Карточка в чате с ботом', 'The card is in your chat with the bot'],
+  'card.send_fail': ['Бот не смог отправить карточку', 'The bot could not send the card'],
+  'card.slow': ['Бот не ответил, попробуйте ещё раз', 'The bot did not answer, try again'],
+  'card.up_fail': ['Картинка не загрузилась ({code})', 'The image did not upload ({code})'],
+  'card.long': ['ЛОНГ', 'LONG'],
+  'card.short': ['ШОРТ', 'SHORT'],
+  'card.entry': ['Вход', 'Entry'],
+  'card.mark': ['Mark', 'Mark'],
+  'card.exit': ['Выход', 'Exit'],
+  'card.parts': ['позиция открывалась частями: вход средний', 'opened in parts: average entry'],
+  'hist.trades': ['Сделки', 'Trades'],
+  'hist.no_trades': ['Закрытых сделок в последних исполнениях нет.', 'No closed trades in recent fills.'],
+  'hist.trade_line': ['{q} · вход {e} → выход {x}', '{q} · entry {e} → exit {x}'],
+  'tpsl.chip': ['TP/SL', 'TP/SL'],
+  'tpsl.title': ['TP и SL при открытии', 'TP and SL on open'],
+  'tpsl.done': ['Готово', 'Done'],
+  'tpsl.clear': ['Снять', 'Clear'],
+  'tpsl.as_long': ['лонг', 'long'],
+  'tpsl.as_short': ['шорт', 'short'],
+  'tpsl.open_note': ['Поставятся сразу после открытия позиции. % — от маржи.', 'Set right after the position opens. % is of the margin.'],
+  'tpsl.bad_long': ['Для лонга TP должен быть выше {m}, SL — ниже', 'For a long, TP must be above {m} and SL below'],
+  'tpsl.bad_short': ['Для шорта TP должен быть ниже {m}, SL — выше', 'For a short, TP must be below {m} and SL above'],
+  'tpsl.applied': [' · TP и SL поставлены', ' · TP and SL set'],
+  'tpsl.apply_fail': ['Позиция открыта, но TP и SL не поставлены: {why}', 'Position opened, but TP and SL were not set: {why}'],
   'tpsl.save': ['Сохранить', 'Save'],
   'tpsl.tp_ph': ['TP, цена', 'TP, price'],
   'tpsl.sl_ph': ['SL, цена', 'SL, price'],
@@ -814,6 +884,15 @@ function num(v) { var f = parseFloat(v); return isFinite(f) ? f : null; }
 function money(v, dp) { var f = num(v); if (f == null) return '—'; var d = dp == null ? 2 : dp;
   return (f < 0 ? '−' : '') + '$' + nfmt(Math.abs(f), { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function signed(v, dp) { var f = num(v); if (f == null) return '—'; return (f >= 0 ? '+' : '−') + money(Math.abs(f), dp); }
+function pct1(v) { if (v == null || !isFinite(v)) return ''; return (v >= 0 ? '+' : '−') + nfmt(Math.abs(v), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
+/* Результат уровня TP/SL (Ren 01.12): «→ +$12,47 (+12,5 %)»; % — от маржи позиции
+   (|размер| × вход / плечо). Плеча нет — только сумма. size со знаком: шорт — минус. */
+function lvlLine(entry, size, lev, level) {
+  var e = num(entry), s = num(size), l = num(level), L = num(lev);
+  if (e == null || s == null || l == null || !e || !s || !(l > 0)) return '';
+  var pnl = (l - e) * s, m = L ? Math.abs(s) * e / L : null;
+  return '→ ' + signed(pnl) + (m ? ' (' + pct1(pnl / m * 100) + ')' : '');
+}
 function pct(v) { if (v == null || !isFinite(v)) return ''; return (v >= 0 ? '+' : '−') + nfmt(Math.abs(v), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; }
 /* Цена — по точности цены инструмента (Ren 01.12: BTC 61 221,42, а не 61 221,420186).
    price_precision у Variational: значащих цифр max_significant_figures (6), знаков после
@@ -1156,7 +1235,7 @@ $('b-stop').onclick = function () {
   if (s.pnl != null) kv(box, T('strat.pnl_since'), signed(s.pnl), cls(s.pnl));
   sheet(box, [[T('common.cancel'), null], [T('strat.stop_btn'), function () { stratAct('strategy_stop', T('strat.not_stopped')); }, 'go red']]);
 };
-var HKIND = 'fills';
+var HKIND = 'trades';
 $('b-hist').onclick = async function () {
   toast(T('hist.loading'), 2000, 'wait');
   var h = await call('history').catch(function (e) { return { ok: false, detail: e.message }; });
@@ -1169,7 +1248,19 @@ $('b-hist').onclick = async function () {
   function draw() {
     list.textContent = '';
     chips.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.k === HKIND); });
-    if (HKIND === 'fills') {
+    if (HKIND === 'trades') {
+      var tr = trips(h.fills);
+      if (!tr.length) list.appendChild(mk('div', 'empty', T('hist.no_trades')));
+      tr.slice(0, 30).forEach(function (c) {
+        var r = mk('div', 'hrow'), l = mk('div');
+        l.appendChild(mk('b', c.pnl >= 0 ? 'up' : 'down', short(c.sym) + ' ' + T(c.dir > 0 ? 'card.long' : 'card.short') + ' ' + signed(c.pnl)));
+        l.appendChild(mk('div', 'dim', T('hist.trade_line', { q: qty(c.size), e: price(c.entry, c.sym), x: price(c.last, c.sym) })));
+        r.appendChild(l);
+        var rr = mk('div', 'r'); rr.appendChild(mk('div', '', new Date(c.t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
+        var sb = mk('button', 'share hit', T('card.share')); sb.onclick = function () { openCard(c); }; rr.appendChild(sb);
+        r.appendChild(rr); list.appendChild(r);
+      });
+    } else if (HKIND === 'fills') {
       if (!(h.fills || []).length) list.appendChild(mk('div', 'empty', T('hist.no_fills')));
       (h.fills || []).slice(0, 50).forEach(function (f) {
         var r = mk('div', 'hrow'), l = mk('div');
@@ -1195,12 +1286,166 @@ $('b-hist').onclick = async function () {
       });
     }
   }
-  [['fills', T('hist.fills')], ['orders', T('hist.orders')]].forEach(function (x) {
+  [['trades', T('hist.trades')], ['fills', T('hist.fills')], ['orders', T('hist.orders')]].forEach(function (x) {
     var b = mk('button', 'chip hit', x[1]); b.dataset.k = x[0]; b.onclick = function () { HKIND = x[0]; draw(); }; chips.appendChild(b);
   });
   box.appendChild(chips); box.appendChild(list); draw();
   sheet(box, [[T('common.close'), null]]);
 };
+/* ═══ КАРТОЧКА PnL (Ren 01.12) ═══
+   Картинку собирает страница (canvas 1080×1350): вид как у Variational — тёмная, логотип,
+   пара, Long/Short и плечо, PnL крупно в % и $, вход и mark/выход, дата; язык — человека.
+   «В чат», «В историю», «Скачать» — через наш Worker (/vapi/card: картинка сутки под
+   случайным номером; бот шлёт её фото в личку по сигналу vapicard). Реф. код — у signer'а
+   (prefs), переключатели — на устройстве. */
+var CARD_OPT = (function () { try { return JSON.parse(load('vtrade.card') || '{}'); } catch (e) { return {}; } })();
+if (CARD_OPT.usd == null) CARD_OPT.usd = true;
+if (CARD_OPT.bot == null) CARD_OPT.bot = true;
+var CARD_REF = null;                 /* код с perp-1: читается при первом открытии карточки */
+function botName() { return /^[A-Za-z0-9_]{3,}$/.test(BOT) ? BOT : 'harecrypta_digest_bot'; }
+/* % — от маржи (плечо известно), иначе изменение цены в сторону позиции. */
+function cardPct(dir, entry, last, pnl, size, lev) {
+  var e = num(entry), l = num(last), L = num(lev), s = Math.abs(num(size) || 0);
+  if (L && e && s) return pnl / (s * e / L) * 100;
+  return e && l ? (l / e - 1) * 100 * dir : null;
+}
+function posCard(p) {
+  var dir = p.side === 'long' ? 1 : -1, lev = p.leverage || LEV[p.symbol], pnl = num(p.upnl_usd) || 0;
+  return { sym: p.symbol, dir: dir, lev: lev, entry: p.entry, last: p.mark, pnl: pnl, closed: false, parts: false,
+           pct: cardPct(dir, p.entry, p.mark, pnl, p.size, lev), t: Date.now() };
+}
+/* Закрытые сделки по исполнениям (последние в «Истории»): круг «из нуля в ноль» по паре,
+   средний вход и выход, размер; «открывалась частями» — больше одного входного исполнения. */
+function trips(fills) {
+  var by = {}, out = [];
+  (fills || []).slice().sort(function (a, b) { return (+a.t || 0) - (+b.t || 0); }).forEach(function (f) {
+    var s = f.symbol, q = Math.abs(num(f.size) || 0), p = num(f.price);
+    if (!s || !q || !p) return;
+    q *= f.side === 'buy' ? 1 : -1;
+    var st = by[s] || (by[s] = { pos: 0, cur: null });
+    var eps = Math.abs(q) * 1e-9;
+    while (Math.abs(q) > eps) {
+      if (!st.cur) st.cur = { sym: s, dir: q > 0 ? 1 : -1, oq: 0, ov: 0, cq: 0, cv: 0, n: 0 };
+      var c = st.cur;
+      if ((q > 0 ? 1 : -1) === c.dir) { c.oq += Math.abs(q); c.ov += Math.abs(q) * p; c.n++; st.pos += q; q = 0; }
+      else {
+        var take = Math.min(Math.abs(q), Math.abs(st.pos));
+        c.cq += take; c.cv += take * p; st.pos -= c.dir * take; q += c.dir * take;
+        if (Math.abs(st.pos) <= eps + c.oq * 1e-9) {
+          st.pos = 0; st.cur = null;
+          var en = c.ov / c.oq, ex = c.cv / c.cq, pnl = (ex - en) * c.oq * c.dir;
+          out.push({ sym: s, dir: c.dir, lev: LEV[s] || null, entry: en, last: ex, pnl: pnl, size: c.oq,
+                     closed: true, parts: c.n > 1, t: +f.t || Date.now(),
+                     pct: cardPct(c.dir, en, ex, pnl, c.oq, LEV[s]) });
+        }
+      }
+    }
+  });
+  return out.reverse();
+}
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawCard(c, o) {
+  var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'), up = c.pnl >= 0, col = up ? '#3FD9A0' : '#FF6B86';
+  var bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0B0F1A'); bg.addColorStop(1, '#1C1033');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  var rg = g.createRadialGradient(W * 0.78, H * 0.42, 0, W * 0.78, H * 0.42, 720);
+  rg.addColorStop(0, up ? 'rgba(63,217,160,.20)' : 'rgba(255,107,134,.20)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  var lg = document.querySelector('.vlogo');
+  if (lg && lg.complete && lg.naturalWidth) g.drawImage(lg, 80, 80, 84, 84);
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#F2F4F8';
+  g.font = '600 46px Unbounded, Manrope, sans-serif'; g.fillText('Variational', 186, 138);
+  g.font = '600 64px Unbounded, Manrope, sans-serif'; g.fillText(c.sym, 80, 330);
+  var tag = T(c.dir > 0 ? 'card.long' : 'card.short') + (num(c.lev) ? ' ' + nfmt(num(c.lev)) + '×' : '');
+  g.font = '800 40px Manrope, sans-serif'; var tw = g.measureText(tag).width;
+  rrect(g, 80, 370, tw + 48, 66, 14); g.fillStyle = c.dir > 0 ? '#3FD9A0' : '#FF6B86'; g.fill();
+  g.fillStyle = c.dir > 0 ? '#04241A' : '#2A0610'; g.fillText(tag, 104, 417);
+  g.fillStyle = col; g.font = '700 168px Unbounded, Manrope, sans-serif';
+  g.fillText(c.pct != null ? pct1(c.pct).replace(' %', '%') : signed(c.pnl), 72, 660);
+  if (o.usd && c.pct != null) { g.font = '700 76px Manrope, sans-serif'; g.fillText(signed(c.pnl), 80, 770); }
+  g.fillStyle = '#8E98AD'; g.font = '600 40px Manrope, sans-serif';
+  g.fillText(T('card.entry'), 80, 930); g.fillText(T(c.closed ? 'card.exit' : 'card.mark'), 580, 930);
+  g.fillStyle = '#F2F4F8'; g.font = '700 58px Manrope, sans-serif';
+  g.fillText(price(c.entry, c.sym), 80, 1000); g.fillText(price(c.last, c.sym), 580, 1000);
+  if (c.parts) { g.fillStyle = '#8E98AD'; g.font = '500 34px Manrope, sans-serif'; g.fillText(T('card.parts'), 80, 1062); }
+  g.fillStyle = '#8E98AD'; g.font = '500 36px Manrope, sans-serif';
+  g.fillText(new Date(c.t).toLocaleString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }), 80, H - 150);
+  if (o.ref && CARD_REF) g.fillText(T('card.ref_line', { c: CARD_REF }), 80, H - 90);
+  if (o.bot) { g.textAlign = 'right'; g.fillText('@' + botName(), W - 80, H - 90); g.textAlign = 'left'; }
+  return cv;
+}
+async function cardUp(cv) {
+  if (cv._up) return cv._up;
+  /* JPEG, а не PNG: градиенты 1080×1350 в PNG весят ~1,4 МБ при потолке Worker'а 700 КБ. */
+  var img = cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+  var r = await fetch(API_BASE + '/vapi/card', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Init-Data': (TG && TG.initData) || '' }, body: JSON.stringify({ img: img }) });
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok || !j.url) throw new Error(T('card.up_fail', { code: j.error || r.status }));
+  cv._up = j; return j;
+}
+async function cardToChat(cv) {
+  var up = await cardUp(cv);
+  var r = await fetch(API_BASE + '/signal', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Init-Data': (TG && TG.initData) || '' }, body: JSON.stringify({ kind: 'vapicard', card: up.id }) });
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok || !j.id) throw new Error(T('card.up_fail', { code: j.error || r.status }));
+  for (var i = 0; i < 30; i++) {
+    await new Promise(function (ok) { setTimeout(ok, i < 5 ? 700 : 1500); });
+    var q = await fetch(API_BASE + '/result?id=' + encodeURIComponent(j.id), { headers: { 'X-Init-Data': (TG && TG.initData) || '' } });
+    var a = await q.json().catch(function () { return {}; });
+    var note = (a && a.res && a.res.note) || (a && a.note) || '';
+    if (note === 'card:ok') return true;
+    if (note) throw new Error(T('card.send_fail'));
+  }
+  throw new Error(T('card.slow'));
+}
+async function openCard(c) {
+  if (CARD_REF === null) {
+    var pr = await call('prefs').catch(function () { return {}; });
+    CARD_REF = (pr && pr.ok && pr.ref) || '';
+  }
+  try { await document.fonts.ready; } catch (e) {}
+  var box = mk('div'), img = mk('img', 'cardimg'), cv = null;
+  box.appendChild(mk('div', 'sh-t', T('card.title')));
+  function redraw() { cv = drawCard(c, CARD_OPT); img.src = cv.toDataURL('image/png'); }
+  img.alt = T('card.title'); box.appendChild(img);
+  var opts = mk('div', 'cardopts');
+  var refRow = mk('div', 'cardref'), ri = mk('input'), rs = mk('button', 'hit', T('tpsl.save'));
+  [['usd', 'card.usd'], ['ref', 'card.ref'], ['bot', 'card.bot']].forEach(function (x) {
+    var l = mk('label', 'cardopt'), i = mk('input'); i.type = 'checkbox'; i.checked = !!CARD_OPT[x[0]]; i.dataset.opt = x[0];
+    i.onchange = function () { CARD_OPT[x[0]] = i.checked; store('vtrade.card', JSON.stringify(CARD_OPT));
+      refRow.style.display = CARD_OPT.ref ? '' : 'none'; redraw(); };
+    l.appendChild(i); l.appendChild(mk('span', '', T(x[1]))); opts.appendChild(l);
+  });
+  box.appendChild(opts);
+  ri.type = 'text'; ri.value = CARD_REF || ''; ri.placeholder = T('card.ref_ph'); ri.setAttribute('aria-label', T('card.ref_ph'));
+  rs.onclick = async function () {
+    var r = await call('prefs', { ref: ri.value.trim() }).catch(function (e) { return { ok: false, detail: e.message }; });
+    if (!r.ok) return toast(errText(r, T('card.ref_bad')), 4000, 'err');
+    CARD_REF = r.ref || ''; redraw(); toast(T('card.ref_saved'), 2000, 'ok');
+  };
+  refRow.appendChild(ri); refRow.appendChild(rs); refRow.style.display = CARD_OPT.ref ? '' : 'none';
+  box.appendChild(refRow);
+  var acts = mk('div', 'cardacts');
+  function act(key, fn) { var b = mk('button', 'hit', T(key)); b.dataset.act = key; b.onclick = async function () {
+      b.disabled = true; try { await fn(); } catch (e) { toast(String(e.message || e), 5000, 'err'); } b.disabled = false; };
+    acts.appendChild(b); }
+  if (IN_TG) {
+    act('card.to_chat', async function () { toast(T('card.sending'), 3000, 'wait'); await cardToChat(cv); toast(T('card.sent'), 3000, 'ok'); });
+    if (TG.shareToStory) act('card.story', async function () { var up = await cardUp(cv); TG.shareToStory(up.url, { text: '@' + botName() }); });
+  }
+  act('card.download', async function () {
+    if (IN_TG && TG.downloadFile) { var up = await cardUp(cv); return TG.downloadFile({ url: up.url, file_name: 'pnl-' + short(c.sym) + '.jpg' }); }
+    if (IN_TG) { var up2 = await cardUp(cv); return TG.openLink(up2.url); }
+    var a = mk('a'); a.href = cv.toDataURL('image/png'); a.download = 'pnl-' + short(c.sym) + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  box.appendChild(acts);
+  redraw();
+  sheet(box, [[T('common.close'), null]]);
+}
 var STATUS = { filled: T('st.filled'), canceled: T('st.canceled'), cancelled: T('st.canceled'), rejected: T('st.rejected'), open: T('st.open'),
                queued: T('st.queued'), pending: T('st.queued'), expired: T('st.expired') };
 function who(o) { return o === 'strategy' ? T('own.strategy') : o === 'manual' ? T('own.manual') : T('own.other'); }
@@ -1319,7 +1564,7 @@ function chartInit() {
     CHART.applyOptions({ width: c.clientWidth, height: c.clientHeight || 212 }); }).observe($('chart'));
 }
 async function chartLoad() {
-  txt($('d-sym'), SYM); drawPair(); drawStar(); drawTradeSide();
+  txt($('d-sym'), SYM); drawPair(); drawStar(); drawTradeSide(); drawPendChip(); $('d-tpsl').classList.remove('on');
   chartInit();
   if (!SERIES) return txt($('src'), T('chart.nolib'));
   try {
@@ -1420,6 +1665,7 @@ function setUsd(v, from) {
   document.querySelectorAll('#d-pre button').forEach(function (x) { x.classList.toggle('on', +x.dataset.u === USD); });
   var lev = symLev(); txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill(); drawUnits();
+  if ($('d-tpsl').classList.contains('on')) pendPreview();
 }
 $('d-slide').oninput = function () { setUsd(fromPos(+this.value), 'slide'); };
 $('d-usd').oninput = function () { if (this.value) setUsd(this.value, 'input'); };
@@ -1470,7 +1716,8 @@ function onBook(b, askedAt) {
   if (!hit) return;
   FOLLOW = null;
   var tPos = performance.now() - f.t0;
-  if (f.verb === 'open' && p) stat('ok', T(p.side === 'long' ? 'trade.done_long' : 'trade.done_short', { s: short(f.sym), q: qty(p.size), p: price(p.entry, f.sym) }), timing(f, tPos));
+  if (f.verb === 'open' && p && f.tpsl) applyPend(f, p, tPos);
+  else if (f.verb === 'open' && p) stat('ok', T(p.side === 'long' ? 'trade.done_long' : 'trade.done_short', { s: short(f.sym), q: qty(p.size), p: price(p.entry, f.sym) }), timing(f, tPos));
   else stat('ok', f.sym === '*' ? T('pos.all_closed') :
             T(f.verb === 'open' ? 'trade.opened' : 'trade.closed', { s: short(f.sym) }), timing(f, tPos));
 }
@@ -1491,16 +1738,68 @@ async function follow(f) {
 }
 async function sendOpen(side, n) {
   if (SENDING) return;
+  var lv = PEND_TPSL.sym === SYM ? PEND_TPSL : null, bad = lv ? pendBad(side === 'buy', curPrice(), lv) : '';
+  if (bad) return stat('err', bad);                   /* TP/SL не на той стороне — заявку не шлём */
   lockTrade(true);
   var t0 = performance.now(), sym = SYM, usd = USD;
   stat('wait', T(side === 'buy' ? 'trade.send_long' : 'trade.send_short', { s: short(sym), u: money(usd, 0) }));
   var r = await call('open', { symbol: sym, side: side, usd: usd, nonce: n }).catch(function (e) { return { ok: false, detail: e.message }; });
   lockTrade(false);
   if (!r.ok) return stat('err', T('trade.not_opened', { why: errText(r, '?') }));
-  var f = { sym: sym, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'open' };
+  var f = { sym: sym, cid: r.client_order_id || 'm-' + n, t0: t0, tAcc: performance.now() - t0, t: r.t, verb: 'open',
+            tpsl: lv && (lv.tp || lv.sl) ? { tp: lv.tp, sl: lv.sl } : null };
   stat('wait', T(r.duplicate ? 'trade.dup' : 'trade.accepted') + T('trade.executing'), timing(f, null));
   if (r.position_read) { onBook({ ok: true, confirmed: { cid: f.cid }, positions: (BOOK && BOOK.positions) || [] }); return tick(true); }
   follow(f);
+}
+/* TP и SL на экране сделки (Ren 01.12): свёрнутая кнопка у ползунка, поля — поверх графика.
+   Уровни ставятся сразу, как позиция подтверждена (тот же tpsl, что в «Позициях»). */
+var PEND_TPSL = { sym: '', tp: '', sl: '' };
+function pendBad(long, mark, lv) {
+  var m = num(mark), tp = num(lv.tp), sl = num(lv.sl);
+  if (m == null) return '';
+  if ((tp != null && (long ? tp <= m : tp >= m)) || (sl != null && (long ? sl >= m : sl <= m)))
+    return T(long ? 'tpsl.bad_long' : 'tpsl.bad_short', { m: price(m, SYM) });
+  return '';
+}
+function pendPreview() {
+  var m = curPrice(), lev = symLev(), size = m ? USD / m : null;
+  [['tp', 'd-tp-pv', 1], ['sl', 'd-sl-pv', -1]].forEach(function (x) {
+    var l = num(pxIn($('d-' + x[0]).value)), s = '';
+    if (m && l != null && l > 0 && l !== m) {
+      var long = x[2] > 0 ? l > m : l < m;            /* TP выше mark — лонг; SL ниже mark — лонг */
+      s = T(long ? 'tpsl.as_long' : 'tpsl.as_short') + ' ' + lvlLine(m, long ? size : -size, lev, l);
+    }
+    txt($(x[1]), s);
+  });
+}
+function drawPendChip() {
+  var on = PEND_TPSL.sym === SYM && (PEND_TPSL.tp || PEND_TPSL.sl), b = $('d-tpsl-btn');
+  txt(b, on ? [PEND_TPSL.tp ? 'TP ' + price(PEND_TPSL.tp, SYM) : '', PEND_TPSL.sl ? 'SL ' + price(PEND_TPSL.sl, SYM) : ''].filter(Boolean).join(' · ') : T('tpsl.chip'));
+  b.classList.toggle('set', !!on);
+}
+$('d-tpsl-btn').onclick = function () {
+  var pop = $('d-tpsl'), on = !pop.classList.contains('on');
+  if (on) { var same = PEND_TPSL.sym === SYM; $('d-tp').value = same ? PEND_TPSL.tp : ''; $('d-sl').value = same ? PEND_TPSL.sl : ''; pendPreview(); }
+  pop.classList.toggle('on', on);
+};
+$('d-tp').oninput = pendPreview; $('d-sl').oninput = pendPreview;
+$('d-tpsl-ok').onclick = function () {
+  PEND_TPSL = { sym: SYM, tp: pxIn($('d-tp').value), sl: pxIn($('d-sl').value) };
+  $('d-tpsl').classList.remove('on'); drawPendChip();
+};
+$('d-tpsl-clear').onclick = function () {
+  PEND_TPSL = { sym: '', tp: '', sl: '' }; $('d-tp').value = ''; $('d-sl').value = '';
+  $('d-tpsl').classList.remove('on'); drawPendChip();
+};
+async function applyPend(f, p, tPos) {
+  var done = T(p.side === 'long' ? 'trade.done_long' : 'trade.done_short', { s: short(f.sym), q: qty(p.size), p: price(p.entry, f.sym) });
+  var r = await call('tpsl', { symbol: f.sym, tp: f.tpsl.tp || '', sl: f.tpsl.sl || '', nonce: nonce() })
+    .catch(function (e) { return { ok: false, detail: e.message }; });
+  if (!r.ok) return stat('err', done + ' · ' + T('tpsl.apply_fail', { why: errText(r, '?') }), timing(f, tPos));
+  if (PEND_TPSL.sym === f.sym) { PEND_TPSL = { sym: '', tp: '', sl: '' }; drawPendChip(); }
+  stat('ok', done + T('tpsl.applied'), timing(f, tPos));
+  tick(true);
 }
 $('b-long').onclick = function () { CONFIRM ? confirmTrade('buy') : sendOpen('buy', nonce()); };
 $('b-short').onclick = function () { CONFIRM ? confirmTrade('sell') : sendOpen('sell', nonce()); };
@@ -1623,6 +1922,8 @@ function drawPos() {
       var l = mk('div', 'lock'); l.appendChild(svg(LOCK, '#84CBCD'));
       l.appendChild(mk('span', '', T('pos.strat_lock'))); c.appendChild(l);
     }
+    /* «Поделиться» — карточка PnL открытой позиции (Ren 01.12), у ручной и у стратегии */
+    var shb = mk('button', 'sharebtn hit', T('card.share')); shb.onclick = function () { openCard(posCard(p)); }; c.appendChild(shb);
     box.appendChild(c);
   });
   var mine = all.filter(function (p) { return p.owner === 'manual'; });
@@ -1670,10 +1971,15 @@ function tpslBox(p) {
     x[0].type = 'text'; x[0].inputMode = 'decimal'; x[0].placeholder = x[2]; x[0].dataset.tpsl = x[1];
     x[0].setAttribute('aria-label', x[2]);
     x[0].value = d[x[1]] != null ? d[x[1]] : (p[x[1]] || '');
-    x[0].oninput = function () { (TPSL_DRAFT[p.symbol] = TPSL_DRAFT[p.symbol] || {})[x[1]] = x[0].value; };
+    x[0].oninput = function () { (TPSL_DRAFT[p.symbol] = TPSL_DRAFT[p.symbol] || {})[x[1]] = x[0].value; prev(); };
     row.appendChild(x[0]); });
   go.onclick = function () { sendTpsl(p, tp.value, sl.value, go); };
   row.appendChild(go); b.appendChild(row);
+  var pv = mk('div', 'prev'), pt = mk('span', 'up'), ps = mk('span', 'down');
+  pv.appendChild(pt); pv.appendChild(ps); b.appendChild(pv);
+  var lev = p.leverage || LEV[p.symbol];
+  function prev() { txt(pt, lvlLine(p.entry, p.size, lev, pxIn(tp.value))); txt(ps, lvlLine(p.entry, p.size, lev, pxIn(sl.value))); }
+  prev();
   b.appendChild(mk('div', 'note', T('tpsl.note', { sl: dx(BOOK && BOOK.sl_note, '') || SL_NOTE })));
   return b;
 }

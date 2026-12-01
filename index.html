@@ -160,9 +160,55 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:11px;ba
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .pre{height:36px;border-radius:11px;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.10);background:transparent;color:var(--soft)}
 .pre.on{border-color:rgba(217,81,239,.6);background:rgba(217,81,239,.16);color:var(--text)}
-.mini3{margin:10px 16px 0;font-size:12px}
-.mini3 .cell{padding:9px 10px}
-.mini3 b{display:block;font-weight:700;margin-top:3px}
+/* ОДИН ЭКРАН «Сделки» (Ren 01.12): колонка высотой в видимую область минус нижняя панель
+   (--app-h, --nav-h ставит fitTrade); график забирает остаток, Long/Short всегда видны. */
+body.trade main{padding-bottom:0}
+#t-trade.on{display:flex;flex-direction:column;height:calc(var(--app-h,100vh) - var(--nav-h,76px));overflow:hidden}
+#t-trade .pairhead{flex:none;min-height:48px;padding:4px 12px 4px}
+#t-trade .pairbtn{min-height:40px;gap:8px}
+#t-trade .pairbtn .mono{width:32px;height:32px;border-radius:16px}
+#t-trade .pair{font-size:15px}
+#t-trade #d-kind{font-size:11px;margin-top:1px!important}
+#t-trade .starbtn{width:36px;height:40px}
+#t-trade .pxbig b{font-size:16px}
+#t-trade .pxbig span{font-size:11px;margin-top:1px}
+#t-trade .chartbox{position:relative;flex:1 1 auto;min-height:180px;margin:0 12px}
+#t-trade #chart{position:absolute;top:38px;left:0;right:0;bottom:0;height:auto}
+.ov-top{position:absolute;top:6px;left:6px;right:6px;display:flex;align-items:center;gap:6px;z-index:2;pointer-events:none}
+.ov-top>*{pointer-events:auto}
+.ov-top .tfrow{padding:0;gap:2px}
+.ov-top .tf{height:26px;padding:0 9px;background:rgba(14,18,28,.72)}
+.ov-top .tf.on{background:rgba(217,81,239,.32)}
+.ov-top #d-idx{margin-left:auto;font-size:10px;color:var(--dim2);pointer-events:none}
+.fsbtn{width:30px;height:30px;flex:none;border-radius:9px;border:0;background:rgba(14,18,28,.72);color:var(--soft);display:flex;align-items:center;justify-content:center}
+.fspx{display:none;font-weight:800;font-size:14px;margin-left:6px}
+.ov-bot{position:absolute;left:48px;right:66px;bottom:28px;z-index:2;pointer-events:none;font-size:10px;line-height:1.3;color:var(--dim2);
+  background:rgba(14,18,28,.66);border-radius:6px;padding:2px 5px}
+.ov-bot:empty,.ov-bot.none{display:none}
+.ov-bot .pstrip,.ov-bot .cmp,.ov-bot #src{padding:0;min-height:0;font-size:10px;color:var(--dim2)}
+.ov-stat{position:absolute;top:40px;left:8px;right:8px;margin:0;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+/* на весь экран: график поверх всего, сверху пара, цена, таймфреймы и «свернуть» */
+#t-trade .chartbox.full{position:fixed;inset:0;margin:0;border-radius:0;z-index:40;min-height:0;
+  padding-top:env(safe-area-inset-top)}
+.chartbox.full .ov-top{top:calc(6px + env(safe-area-inset-top))}
+.chartbox.full .fspx{display:inline}
+.sizebar{flex:none;margin:6px 12px 0}
+.sizerow{display:flex;align-items:center;gap:8px}
+.usdcol{flex:0 0 auto;width:104px;min-width:0}
+.usdcol .units{display:block;font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.sizerow .usd{margin:0}
+.sizerow .usd span,.sizerow .usd input{font-size:21px}
+.sizerow .usd input{height:32px}
+.sizerow .presets{flex:1;margin:0;gap:6px;min-width:0}
+.sizerow .pre{height:32px;font-size:12px;padding:0}
+#t-trade input[type=range]{height:14px;margin:4px 0 0}
+#t-trade input[type=range]::-webkit-slider-runnable-track{height:3px}
+#t-trade input[type=range]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5.5px;border-width:2px}
+#t-trade .info{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t-trade .info b{font-weight:700;color:var(--soft)}
+#t-trade .info .up{color:var(--up)}
+#t-trade .ls{flex:none;padding:8px 12px 8px}
+#t-trade .ls button{height:52px}
 .ls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px 0}
 .ls button{height:58px;border-radius:18px;border:0;font-size:17px;font-weight:800;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:1px}
@@ -282,6 +328,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <div><div class="lbl" data-t="port.pnl_week">PnL за неделю</div><div class="val" id="p-week">—</div></div>
   </div>
   <div class="foot" id="p-note" data-t="port.note0">По снимкам equity: пополнения и выводы входят в разность.</div>
+  <label class="confirm"><input type="checkbox" id="d-confirm"><span data-t="trade.confirm">Подтверждать сделки карточкой</span></label>
 </section>
 
 <section id="t-mkt">
@@ -307,31 +354,35 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <button class="starbtn" id="d-star" aria-label="В мои пары" data-t-aria="trade.fav_add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6F7A90" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
     <div class="pxbig"><b id="d-mark"></b><span id="d-ch"></span></div>
   </div>
-  <div class="pstrip" id="d-strip"></div>
-  <div class="tfrow" id="d-tf">
+  <!-- ОДИН ЭКРАН (Ren 01.12): шапка, график (забирает остаток), размер, Long/Short — без прокрутки
+       от 360×640. Таймфреймы, индекс и «на весь экран» — поверх графика сверху; строка рынка,
+       сравнение тестнета и подпись свечей — мелко внутри графика снизу; итог сделки — плашкой
+       поверх графика на несколько секунд. -->
+  <div class="chartbox" id="d-chartbox">
+    <div id="chart"></div>
+    <div class="ov-top">
+      <div class="tfrow" id="d-tf">
     <button class="tf hit" data-tf="5m" data-t="tf.5m">5м</button><button class="tf hit on" data-tf="15m" data-t="tf.15m">15м</button>
     <button class="tf hit" data-tf="1h" data-t="tf.1h">1ч</button><button class="tf hit" data-tf="4h" data-t="tf.4h">4ч</button>
-    <span id="d-idx"></span>
-  </div>
-  <div class="cmp" id="d-cmp" style="display:none"></div>
-  <div class="chartbox"><div id="chart"></div><div id="src"></div></div>
-  <div class="card" style="margin-top:12px;padding:14px 16px">
-    <div class="row"><span class="lbl" style="font-weight:600" data-t="trade.size">Размер</span><span class="lbl" id="d-units"></span></div>
-    <label class="usd"><span>$</span><input type="text" id="d-usd" inputmode="decimal" value="500" aria-label="Размер, $" data-t-aria="trade.size_usd"></label>
-    <input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком" data-t-aria="trade.size_slider">
-    <div class="presets" id="d-pre">
-      <button class="pre hit" data-u="100">$100</button><button class="pre hit on" data-u="500">$500</button>
-      <button class="pre hit" data-u="1000">$1 000</button><button class="pre hit" data-u="5000">$5 000</button>
+      </div>
+      <span class="fspx" id="d-fspx"></span>
+      <span id="d-idx"></span>
+      <button class="fsbtn hit" id="d-full" aria-label="На весь экран" data-t-aria="trade.full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
+    <div class="tstat ov-stat" id="d-stat" aria-live="polite"></div>
+    <div class="ov-bot"><div class="pstrip" id="d-strip"></div><div class="cmp" id="d-cmp" style="display:none"></div><div id="src"></div></div>
   </div>
-  <div class="g3 mini3">
-    <div class="cell"><span class="dim" data-t="trade.margin">Маржа</span><b id="d-margin">—</b></div>
-    <div class="cell"><span class="dim" data-t="trade.slip">Проскальз.</span><b data-t="trade.slip_v">до 1 %</b></div>
-    <div class="cell"><span class="dim" data-t="trade.fee">Комиссия</span><b class="up">$0</b></div>
+  <div class="sizebar">
+    <div class="sizerow">
+      <div class="usdcol"><label class="usd"><span>$</span><input type="text" id="d-usd" inputmode="decimal" value="500" aria-label="Размер, $" data-t-aria="trade.size_usd"></label><span class="units" id="d-units"></span></div>
+      <div class="presets" id="d-pre">
+        <button class="pre hit" data-u="100">$100</button><button class="pre hit on" data-u="500">$500</button><button class="pre hit" data-u="1000">$1k</button><button class="pre hit" data-u="5000">$5k</button>
+      </div>
+    </div>
+    <input type="range" id="d-slide" min="0" max="1000" step="1" value="500" aria-label="Размер ползунком" data-t-aria="trade.size_slider">
+    <div class="info"><span data-t="trade.margin">Маржа</span> <b id="d-margin">—</b><span class="sep"> · </span><span data-t="trade.slip">Проскальз.</span> <b data-t="trade.slip_v">до 1 %</b><span class="sep"> · </span><span data-t="trade.fee">Комиссия</span> <b class="up">$0</b></div>
   </div>
-  <div class="tstat" id="d-stat" aria-live="polite"></div>
   <div class="ls"><button class="long" id="b-long"><span data-t="trade.long">Лонг</span><small data-t="trade.long_sub">рост цены</small></button><button class="short" id="b-short"><span data-t="trade.short">Шорт</span><small data-t="trade.short_sub">падение цены</small></button></div>
-  <label class="confirm"><input type="checkbox" id="d-confirm"><span data-t="trade.confirm">Подтверждать сделки карточкой</span></label>
 </section>
 
 <section id="t-pos">
@@ -363,7 +414,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '9d95caf1e6af';
+var VERSION = '7826169e23d3';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -696,6 +747,10 @@ var L = {
   'err.link_used': ['Эта ссылка уже открыта: попросите у бота новую', 'This link was already opened: ask the bot for a new one'],
   'err.body': ['Неверное поле: {field}', 'Bad field: {field}'],
   'err.signer': ['Торговый сервис недоступен', 'The trading service is unavailable'],
+  'err.unknown_action': ['Это действие сервер торговли ещё не знает: нужна выкладка perp-1', 'The trading server does not know this action yet: perp-1 needs a deploy'],
+  'err.net': ['Сервер торговли не ответил: проверьте связь и попробуйте ещё раз', 'The trading server did not answer: check the connection and try again'],
+  'trade.full': ['На весь экран', 'Full screen'],
+  'trade.unfull': ['Свернуть', 'Collapse'],
   'err.unknown': ['Отказ: {code}', 'Refused: {code}']
 };
 function T(k, a) {
@@ -880,8 +935,11 @@ async function pass() {
 }
 async function call(action, body, again) {
   var t = await pass();
-  var r = await fetch(INTAKE + '/vapi/trade/' + action, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Vapi-Ticket': t }, body: JSON.stringify(body || {}) });
+  var r;
+  try {
+    r = await fetch(INTAKE + '/vapi/trade/' + action, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Vapi-Ticket': t }, body: JSON.stringify(body || {}) });
+  } catch (e) { throw new Error(T('err.net')); }   /* обрыв (Safari: «Load failed») — словами */
   var j = await r.json().catch(function () { return { ok: false, detail: T('err.read', { code: r.status }) }; });
   if (r.status === 401 && !again) {
     AUTH = { t: '', exp: 0 }; store('vtrade.s', null);
@@ -900,8 +958,22 @@ function gate(msg) {
 
 /* ═══ ВКЛАДКИ ═══ */
 var TAB = 't-port';
+/* Высота экрана сделки = видимая область (в Telegram — viewportStableHeight) минус нижняя
+   панель: всё, включая Long/Short, без прокрутки (Ren 01.12). */
+function fitTrade() {
+  var h = 0;
+  try { if (IN_TG && TG.viewportStableHeight) h = TG.viewportStableHeight; } catch (e) {}
+  h = h || window.innerHeight;
+  var root = document.documentElement.style;
+  root.setProperty('--app-h', h + 'px');
+  root.setProperty('--nav-h', ($('nav').offsetHeight || 76) + 'px');
+}
+window.addEventListener('resize', fitTrade);
+try { TG && TG.onEvent && TG.onEvent('viewportChanged', fitTrade); } catch (e) {}
 function tab(id) {
   TAB = id;
+  document.body.classList.toggle('trade', id === 't-trade');
+  fitTrade();
   document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s.id === id); });
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
   window.scrollTo(0, 0);
@@ -1232,7 +1304,7 @@ function mktSetKey() { return [MKTS.length, MKTS[0] && MKTS[0].symbol, KIND, $('
 var CHART = null, SERIES = null, MARKLINE = null, TF = '15m', USD = 500;
 function chartInit() {
   if (CHART || !window.LightweightCharts) return;
-  CHART = LightweightCharts.createChart($('chart'), { height: 212,
+  CHART = LightweightCharts.createChart($('chart'), { height: $('chart').clientHeight || 212,
     layout: { background: { color: 'transparent' }, textColor: '#6F7A90', fontFamily: 'Manrope, sans-serif', fontSize: 10 },
     grid: { vertLines: { color: 'rgba(255,255,255,.03)' }, horzLines: { color: 'rgba(255,255,255,.04)' } },
     crosshair: { vertLine: { color: 'rgba(217,81,239,.4)', labelBackgroundColor: '#D951EF' },
@@ -1243,7 +1315,8 @@ function chartInit() {
   SERIES = CHART.addCandlestickSeries({ upColor: '#3FD9A0', downColor: '#FF6B86', wickUpColor: '#3FD9A0',
                                         wickDownColor: '#FF6B86', borderVisible: false, priceLineVisible: false,
                                         lastValueVisible: false });
-  new ResizeObserver(function () { CHART.applyOptions({ width: $('chart').clientWidth }); }).observe($('chart'));
+  new ResizeObserver(function () { var c = $('chart');
+    CHART.applyOptions({ width: c.clientWidth, height: c.clientHeight || 212 }); }).observe($('chart'));
 }
 async function chartLoad() {
   txt($('d-sym'), SYM); drawPair(); drawStar(); drawTradeSide();
@@ -1272,6 +1345,7 @@ function curPrice() { var t = testMark(), p = pub(mkt(SYM) || { symbol: SYM }); 
 function drawMark() {
   var m = mkt(SYM) || { symbol: SYM }, t = testMark(), p = pub(m), v = curPrice();
   txt($('d-mark'), v != null ? price(v, SYM) : '');
+  txt($('d-fspx'), short(SYM) + (v != null ? ' ' + price(v, SYM) : ''));
   txt($('d-idx'), t ? (t.index != null ? T('trade.index', { p: price(t.index, SYM) }) : T('trade.mark_test')) :
       p && p.p ? T('trade.mainnet_px') : (PUB_DOWN ? T('mkt.prices_down') : ''));
   var c = ch(m), e = txt($('d-ch'), c == null ? '' : pct(c)); e.className = c == null ? '' : (c >= 0 ? 'up' : 'down');
@@ -1308,6 +1382,26 @@ $('d-star').onclick = function () { var i = FAV.indexOf(SYM);
   if (i >= 0) FAV.splice(i, 1); else FAV.push(SYM); store('vtrade.fav', JSON.stringify(FAV)); drawStar();
   toast(T(i >= 0 ? 'trade.fav_off' : 'trade.fav_on', { s: short(SYM) }), 2000, 'ok'); };
 $('d-pick').onclick = function () { tab('t-mkt'); };
+/* График на весь экран (§5): Telegram — requestFullscreen и альбомная ориентация, где есть;
+   иначе — браузерный Fullscreen API; на iPhone Safari без него — просто график поверх всего. */
+$('d-full').onclick = function () {
+  var box = $('d-chartbox'), on = !box.classList.contains('full');
+  box.classList.toggle('full', on);
+  this.setAttribute('aria-label', T(on ? 'trade.unfull' : 'trade.full'));
+  try {
+    if (on) {
+      if (IN_TG && TG.requestFullscreen) { TG.requestFullscreen(); if (TG.lockOrientation) TG.lockOrientation(); }
+      else if (box.requestFullscreen) box.requestFullscreen().catch(function () {});
+    } else {
+      if (IN_TG && TG.exitFullscreen && TG.isFullscreen) TG.exitFullscreen();
+      if (IN_TG && TG.unlockOrientation) TG.unlockOrientation();
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    }
+  } catch (e) {}
+};
+document.addEventListener('fullscreenchange', function () {
+  if (!document.fullscreenElement) $('d-chartbox').classList.remove('full');
+});
 document.querySelectorAll('#d-tf button').forEach(function (b) {
   b.onclick = function () { TF = b.dataset.tf;
     document.querySelectorAll('#d-tf button').forEach(function (x) { x.classList.toggle('on', x === b); }); chartLoad(); };
@@ -1345,8 +1439,10 @@ var SENDING = false, FOLLOW = null;
 function lockTrade(on) { SENDING = on; $('b-long').disabled = on; $('b-short').disabled = on; }
 function sec(ms) { return T('unit.s', { n: nfmt(ms / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); }
 function stat(kind, line, tm) {
+  clearTimeout(stat._h);
+  if (kind) stat._h = setTimeout(function () { $('d-stat').className = 'tstat ov-stat'; }, kind === 'wait' ? 8000 : 5000);
   ['d-stat', 'pos-stat'].forEach(function (id) {
-    var e = $(id); e.textContent = ''; e.className = 'tstat' + (kind ? ' on ' + kind : '');
+    var e = $(id); e.textContent = ''; e.className = 'tstat' + (id === 'd-stat' ? ' ov-stat' : '') + (kind ? ' on ' + kind : '');
     if (!kind) return;
     e.appendChild(document.createTextNode(line));
     String(tm || '').split('\n').forEach(function (s) { if (s) e.appendChild(mk('span', 'tm', s)); });

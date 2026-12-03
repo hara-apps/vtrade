@@ -357,6 +357,10 @@ nav button.on{color:var(--acc-t);font-weight:700}
 .mrow[disabled]{opacity:.5}
 .lsbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;background:rgba(255,255,255,.08)}
 .lsbar i{display:block;height:100%;background:var(--up)}.lsbar b{display:block;height:100%;flex:1;background:var(--down)}
+#t-news .mtop{gap:2px}#t-news .mtop .findbtn{width:34px}
+#n-sbar{display:none}#t-news.qmode #n-sbar{display:flex}#t-news.qmode #n-filt,#t-news.qmode #n-mode{display:none}
+.chip.deep{color:var(--acc-t);border-color:rgba(217,81,239,.4)}
+.chip.add{min-width:36px;font-weight:800}
 .ninp{width:100%;height:42px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px}
 
 /* ── Лист подтверждения и тост ── */
@@ -520,8 +524,13 @@ nav button.on{color:var(--acc-t);font-weight:700}
 <section id="t-news">
   <div class="top mtop"><span class="h1" data-t="nav.news">Новости</span>
     <span class="nmode" id="n-mode" style="margin-left:auto"><button class="hit" data-m="s" data-t="news.m_strong">Сильные</button><button class="hit" data-m="f" data-t="news.m_fresh">Свежие</button></span>
+    <button class="findbtn" id="n-find" aria-label="Поиск по новостям" data-t-aria="news.search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button>
+    <div class="search" id="n-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+      <input type="text" id="n-q" placeholder="листинг Lighter, HIP-3…" autocomplete="off" maxlength="80" aria-label="Поиск по новостям" data-t-aria="news.search" data-t-ph="news.search_ph">
+      <button class="qx" id="n-qx" aria-label="Закрыть поиск" data-t-aria="mkt.search_close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <button class="findbtn" id="n-set" aria-label="Мои источники" data-t-aria="news.mine"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
   <div class="chips frow" id="n-filt"></div>
+  <div class="chips frow" id="n-sbar"></div>
   <button class="newpill" id="n-new"></button>
   <div id="n-list"></div>
   <div class="foot" id="n-more"></div>
@@ -542,7 +551,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = 'e4945947fbe8';
+var VERSION = '07ca7a183e7a';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -604,6 +613,26 @@ var L = {
   'news.m_strong': ['Сильные', 'Strong'],
   'news.m_fresh': ['Свежие', 'Latest'],
   'news.more_auth': ['ещё {n} авторов', '{n} more authors'],
+  'news.any_src': ['Любые источники', 'Any source'],
+  'news.add': ['Добавить тикер или тему', 'Add a ticker or topic'],
+  'news.add_ph': ['STRK или «листинги»', 'STRK or «listings»'],
+  'news.add_note': ['Тикер - как в «Рынках», можно с $. Тема - одно-четыре слова, до {n} тем; их собирает общий сбор раз в полчаса. Выбранное складывается: новости по любому из чипов.',
+                    'A ticker as in «Markets», $ is fine. A topic is one to four words, up to {n} topics; the shared collection picks them up every half hour. Chips add up: news on any of them.'],
+  'news.tp_max': ['Тем уже {n} - больше нельзя. Убери одну крестиком.', 'Already {n} topics - remove one first.'],
+  'news.add_btn': ['Добавить', 'Add'],
+  'news.search': ['Поиск по новостям', 'Search news'],
+  'news.search_ph': ['листинг Lighter, HIP-3…', 'Lighter listing, HIP-3…'],
+  'news.d1': ['24 ч', '24 h'],
+  'news.d3': ['3 дня', '3 days'],
+  'news.d7': ['7 дней', '7 days'],
+  'news.d14': ['14 дней', '14 days'],
+  'news.deep': ['Искать глубже в X', 'Search X deeper'],
+  'news.deep_wait': ['Ищу в X «{q}»…', 'Searching X for «{q}»…'],
+  'news.deep_left': ['Ищу в X «{q}»… Сегодня осталось запросов: {n}.', 'Searching X for «{q}»… Requests left today: {n}.'],
+  'news.deep_limit': ['На сегодня запросы в X закончились ({n} в сутки). В кэше поиск работает как обычно.', 'No X searches left today ({n} a day). Cache search still works.'],
+  'news.deep_fail': ['Запрос в X не ушёл: {why}', 'X search did not start: {why}'],
+  'news.none_tick': ['По {t} за {d} ничего нет.', 'Nothing on {t} in {d}.'],
+  'news.none_q': ['По «{q}» за {d} ничего нет. Можно поискать глубже в X.', 'Nothing on «{q}» in {d}. Try searching X deeper.'],
   'news.none_strong': ['Сильных тем по этим фильтрам пока нет. Загляни в «Свежие».', 'No strong topics for these filters yet. Check «Latest».'],
   'more.title': ['Ещё', 'More'],
   'more.head': ['{s} · ещё', '{s} · more'],
@@ -1224,6 +1253,7 @@ function tab(id) {
   if (id === 't-trade') chartLoad();
   if (id === 't-news') newsOpen(); else clearInterval(NEWS.poll);
   tick(true);
+  uiSave();
 }
 document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
 $('b-topos').onclick = function () { tab('t-pos'); };
@@ -1240,61 +1270,76 @@ var NKINDS = ['listing', 'product', 'token', 'points', 'incident'];
 var NKIND_KEY = { listing: 'news.k.listing', product: 'news.k.product', token: 'news.k.token', points: 'news.k.points',
                   incident: 'news.k.incident', news: 'news.k.news' };
 var NHANDLE = /^[A-Za-z0-9_]{1,15}$/, NCHAN = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
+var NTOPIC = /^[^\x00-\x1f,;<>"]{2,40}$/, NTICK = /^[A-Z0-9]{1,15}$/, NDAYS = [1, 3, 7, 14];
+/* Настройки ленты - закрытые поля: площадки, типы, источник, свои X и TG, режим (пусто - ручка админки), тикеры и темы
+   (чипы в начале строки, Ren 03.12 п.8), глубина поиска. Чужое и битое не проезжает. */
+function nvNorm(o) {
+  o = o || {};
+  var vk = NVENUES.map(function (x) { return x[0]; });
+  function arr(x, rx, max) { var out = [];
+    (Array.isArray(x) ? x : []).forEach(function (y) { y = String(y).trim(); if (rx.test(y) && out.indexOf(y) < 0) out.push(y); });
+    return out.slice(0, max); }
+  return { v: arr(o.v, /^[a-z]{2,12}$/, 12).filter(function (x) { return vk.indexOf(x) >= 0; }),
+           k: arr(o.k, /^[a-z]{2,10}$/, 6).filter(function (x) { return NKINDS.indexOf(x) >= 0; }),
+           s: /^(x|tg|all)$/.test(o.s || '') ? o.s : 'all', mx: arr(o.mx, NHANDLE, 5), mt: arr(o.mt, NCHAN, 5),
+           m: o.m === 's' || o.m === 'f' ? o.m : '', tk: arr(o.tk, NTICK, 8), tp: arr(o.tp, NTOPIC, 10),
+           qd: NDAYS.indexOf(+o.qd) >= 0 ? +o.qd : 7 };
+}
+/* строка из ссылки (nv=, прежняя база бота) - только при переносе в общее состояние */
 function nvParse(raw) {
-  var o = { v: [], k: [], s: 'all', mx: [], mt: [], m: 's' }, vk = NVENUES.map(function (x) { return x[0]; });
+  var o = {};
   String(raw || '').slice(0, 600).split(';').forEach(function (p) {
     var i = p.indexOf('='), k = p.slice(0, i), v = p.slice(i + 1).split(',').filter(Boolean).slice(0, 12);
-    if (k === 'v') o.v = v.filter(function (x) { return vk.indexOf(x) >= 0; });
-    else if (k === 'k') o.k = v.filter(function (x) { return NKINDS.indexOf(x) >= 0; });
-    else if (k === 's' && /^(x|tg|all)$/.test(v[0] || '')) o.s = v[0];
-    else if (k === 'mx') o.mx = v.filter(function (x) { return NHANDLE.test(x); }).slice(0, 5);
-    else if (k === 'mt') o.mt = v.filter(function (x) { return NCHAN.test(x); }).slice(0, 5);
-    else if (k === 'm' && (v[0] === 'f' || v[0] === 's')) o.m = v[0];       /* режим: s - «Сильные» (по умолчанию), f - «Свежие» */
+    if (/^(v|k|mx|mt)$/.test(k)) o[k] = v; else if (k === 's' || k === 'm') o[k] = v[0];
   });
-  return o;
-}
-function nvStr(o) {
-  var a = [];
-  if (o.v.length) a.push('v=' + o.v.join(','));
-  if (o.k.length) a.push('k=' + o.k.join(','));
-  if (o.s !== 'all') a.push('s=' + o.s);
-  if (o.mx.length) a.push('mx=' + o.mx.join(','));
-  if (o.mt.length) a.push('mt=' + o.mt.join(','));
-  if (o.m === 'f') a.push('m=f');
-  return a.join(';');
+  return nvNorm(o);
 }
 /* нет настроек вовсе - все площадки перп-DEX (прод 03.12: «при открытии напрямую - лента без фильтра, не пустая») */
 var NV = (function () { var r = qp('nv') || load('vtrade.nv'); return nvParse(r || ''); })();
-var NEWS = { items: [], ids: {}, newest: 0, oldest: 0, end: false, busy: false, t: '', fresh: [], poll: 0, open: false, tries: 0 };
+var NEWS = { items: [], ids: {}, newest: 0, oldest: 0, end: false, busy: false, fresh: [], poll: 0, open: false, tries: 0,
+             q: '', mode: 'strong', cfg: { tmax: 5, dmax: 14, deep: 5 }, pendAt: 0, deepAt: 0, deepN: null };
+/* Выбор - ИЛИ (Ren 03.12 п.9): тикеры, темы и площадки складываются в ящике; тип и X/TG - сужают. Режим не выбран
+   человеком - не шлём: ящик берёт ручку админки. Ручной поиск - отдельный запрос: все слова (И), глубина чипами. */
 function newsQuery() {
-  var q = [];
-  if (NV.m !== 'f') q.push('mode=strong');
-  if (NEWS.t) q.push('t=' + encodeURIComponent(NEWS.t));
-  else if (NV.v.length) q.push('venue=' + NV.v.join(','));
+  var q = [], au = NV.mx.concat(NV.mt);
+  if (NEWS.q) {
+    q.push('q=' + encodeURIComponent(NEWS.q), 'days=' + NV.qd);
+    if (au.length) q.push('au=' + au.join(','));
+    return q.join('&');
+  }
+  if (NV.m) q.push('mode=' + (NV.m === 'f' ? 'fresh' : 'strong'));
+  if (NV.tk.length) q.push('t=' + NV.tk.join(','));
+  if (NV.tp.length) q.push('tp=' + NV.tp.map(encodeURIComponent).join(','));
+  if (NV.v.length) q.push('venue=' + NV.v.join(','));
   if (NV.k.length) q.push('kind=' + NV.k.join(','));
   if (NV.s !== 'all') q.push('src=' + NV.s);
-  var au = NV.mx.concat(NV.mt);
   if (au.length) q.push('au=' + au.join(','));
   return q.join('&');
 }
-function newsSave() {
-  var s = nvStr(NV); store('vtrade.nv', s);
-  clearTimeout(newsSave._t);
-  if (!IN_TG) return;
-  newsSave._t = setTimeout(function () {
-    fetch(API_BASE + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Init-Data': TG.initData },
-      body: JSON.stringify({ kind: 'vnewsp', nv: s }) }).catch(function () {});
-  }, 1500);
+function newsMode() { return NV.m || (NEWS.mode === 'fresh' ? 'f' : 's'); }
+function daysLabel(n) { return T({ 1: 'news.d1', 3: 'news.d3', 7: 'news.d7' }[+n] || 'news.d14'); }
+/* Тикер в ленту - из «Сделки» («⋯ Ещё»), «Рынков» (подсказка текущей пары) и вручную («+»): добавляется справа. */
+function newsAddTick(t) {
+  t = String(t || '').replace(/^\$/, '').toUpperCase();
+  if (!NTICK.test(t) || NV.tk.indexOf(t) >= 0) return false;
+  NV.tk = NV.tk.concat([t]).slice(-8); NEWS.open = false; newsSave(); return true;
 }
+/* настройки ленты - часть общего состояния «Торговли» (uiSave: сервер по uid, тот же вид в Telegram и в браузере) */
+function newsSave() { uiSave(); }
 function newsFilt() {
   var row = $('n-filt'), sl = row.scrollLeft; row.textContent = '';
   function chip(label, on, set, cls) { var b = mk('button', 'chip hit' + (cls ? ' ' + cls : '') + (on ? ' on' : ''), label);
     b.onclick = function () { set(); newsSave(); newsFilt(); newsReset(); }; row.appendChild(b); return b; }
   function sep() { row.appendChild(mk('span', 'fsep')); }
-  /* тикер: включён - чип с крестиком; нет - подсказка текущей пары «Сделки», включается одним тапом */
-  if (NEWS.t) { chip(NEWS.t + ' ×', true, function () { NEWS.t = ''; }); sep(); }
-  else if (SYM) { chip('+ ' + short(SYM), false, function () { NEWS.t = short(SYM).toUpperCase(); }); sep(); }
-  chip(T('news.all_venues'), !NV.v.length, function () { NV.v = []; });
+  /* выбранные тикеры и темы - чипами в начале строки (BTC × · ETH × · «листинги» ×), новый - справа, × убирает;
+     «+» - добавить вручную; подсказка текущей пары «Сделки» - одним тапом */
+  NV.tk.forEach(function (t) { chip(t + ' ×', true, function () { NV.tk = NV.tk.filter(function (x) { return x !== t; }); }, 'sel').dataset.tk = t; });
+  NV.tp.forEach(function (t) { chip('«' + t + '» ×', true, function () { NV.tp = NV.tp.filter(function (x) { return x !== t; }); }, 'sel').dataset.tp = t; });
+  var add = mk('button', 'chip hit add', '+'); add.setAttribute('aria-label', T('news.add')); add.onclick = newsAddSheet; row.appendChild(add);
+  if (SYM && NV.tk.indexOf(short(SYM).toUpperCase()) < 0) chip('+ ' + short(SYM), false, function () { NV.tk = NV.tk.concat([short(SYM).toUpperCase()]).slice(-8); });
+  sep();
+  /* площадки: ничего не выбрано - «Все площадки» (лента перп-DEX); с тикером или темой - «Любые источники» (Ren 03.12 п.2) */
+  chip(T(NV.tk.length || NV.tp.length ? 'news.any_src' : 'news.all_venues'), !NV.v.length, function () { NV.v = []; });
   NVENUES.forEach(function (x) { var on = NV.v.indexOf(x[0]) >= 0;
     chip(x[1], on, function () { NV.v = on ? NV.v.filter(function (y) { return y !== x[0]; }) : NV.v.concat([x[0]]); }); });
   sep();
@@ -1323,7 +1368,7 @@ function newsRow(it) {
   if (vn) meta.appendChild(mk('span', 'nbadge', vn[1]));
   String(it.tick || '').split(',').filter(Boolean).slice(0, 2).forEach(function (t) { meta.appendChild(mk('span', 'nbadge', t)); });
   if (it.kind !== 'news' && NKIND_KEY[it.kind]) meta.appendChild(mk('span', 'nkind', T(NKIND_KEY[it.kind])));
-  if (it.more > 0) meta.appendChild(mk('span', 'nkind', T(NV.m !== 'f' ? 'news.more_auth' : 'news.similar', { n: it.more })));
+  if (it.more > 0) meta.appendChild(mk('span', 'nkind', T(newsMode() === 's' && !NEWS.q ? 'news.more_auth' : 'news.similar', { n: it.more })));
   c.appendChild(meta);
   var tt = mk('div', 'ntitle'), tb = mk('div', 'nbody');
   function fill(orig) {
@@ -1359,8 +1404,29 @@ async function newsFetch(extra) {
   if (!r.ok || !j.items) throw new Error(j.error || r.status);
   return j;
 }
+/* Пустая лента словами (Ren 03.12 п.1): пока бот ищет - «Ищу свежее по STRK…», не дольше 15 с; дальше -
+   «По STRK за 14 дней ничего нет», а не вечное ожидание. */
+function newsEmpty(j) {
+  var sel = NV.tk.concat(NV.tp.map(function (t) { return '«' + t + '»'; })).join(', ');
+  if (NEWS.items.length) return NEWS.end ? T('news.end') : '';
+  if (NEWS.q) {
+    if (NEWS.deepAt && Date.now() - NEWS.deepAt < 60000) return NEWS.deepN != null ? T('news.deep_left', { q: NEWS.q, n: NEWS.deepN }) : T('news.deep_wait', { q: NEWS.q });
+    return T('news.none_q', { q: NEWS.q, d: daysLabel(j.days || NV.qd) });
+  }
+  if (j.pending && (j.pend || []).length) {
+    if (!NEWS.pendAt) NEWS.pendAt = Date.now();
+    if (Date.now() - NEWS.pendAt < 15000) return T('news.pending', { t: j.pend.join(', ') });
+  }
+  if (sel) return T('news.none_tick', { t: sel, d: daysLabel(j.days || NEWS.cfg.dmax) });
+  return T(newsMode() === 's' ? 'news.none_strong' : 'news.none');
+}
+function newsRetry() {
+  if (TAB !== 't-news') return;
+  if (NEWS.items.length) return newsPoll(true);
+  NEWS.end = false; NEWS.oldest = 0; newsMore();
+}
 function newsReset() {
-  NEWS.items = []; NEWS.ids = {}; NEWS.newest = 0; NEWS.oldest = 0; NEWS.end = false; NEWS.fresh = []; NEWS.tries = 0;
+  NEWS.items = []; NEWS.ids = {}; NEWS.newest = 0; NEWS.oldest = 0; NEWS.end = false; NEWS.fresh = []; NEWS.tries = 0; NEWS.pendAt = 0;
   $('n-list').textContent = ''; $('n-new').classList.remove('on'); window.scrollTo(0, 0);
   newsMore();
 }
@@ -1374,9 +1440,11 @@ async function newsMore() {
     if (NEWS.items.length) NEWS.newest = Math.max(NEWS.newest, NEWS.items[0].ts);
     if (j.last) NEWS.oldest = j.last;                 /* курсор - по прочитанному ящиком (склейка повторов) */
     if (!j.full) NEWS.end = true;
-    txt($('n-more'), j.pending && NEWS.t ? T('news.pending', { t: NEWS.t }) : !NEWS.items.length ? T(NV.m !== 'f' ? 'news.none_strong' : 'news.none') : NEWS.end ? T('news.end') : '');
-    /* по тикеру свежего нет: бот ищет (не дольше минуты) - спросить ещё раз, без перерисовки уже показанного */
-    if (j.pending && NEWS.t && NEWS.tries < 4) { NEWS.tries++; setTimeout(function () { if (TAB === 't-news') { NEWS.end = false; newsPoll(true); } }, 15000); }
+    if (j.mode && !NEWS.q) { NEWS.mode = j.mode; newsModeDraw(); }
+    if (j.cfg) { NEWS.cfg = j.cfg; if (NEWS.q) newsSbar(); }
+    txt($('n-more'), newsEmpty(j));
+    /* свежего нет: бот ищет (тикер, тема, «глубже в X») - спросить ещё раз через 15 с, не больше 4 раз */
+    if ((j.pending || NEWS.deepAt) && NEWS.tries < 4) { NEWS.tries++; setTimeout(newsRetry, 15000); }
   } catch (e) {
     txt($('n-more'), T('news.down', { why: e.message }));
   }
@@ -1402,13 +1470,12 @@ function newsShowFresh() {
 }
 $('n-new').onclick = newsShowFresh;
 /* «Сильные · Свежие» (Ren 03.12): режим - в настройках человека, по умолчанию «Сильные» */
-function newsModeDraw() { document.querySelectorAll('#n-mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === (NV.m === 'f' ? 'f' : 's')); }); }
+function newsModeDraw() { document.querySelectorAll('#n-mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === newsMode()); }); }
 document.querySelectorAll('#n-mode button').forEach(function (b) {
-  b.onclick = function () { if (NV.m === b.dataset.m) return; NV.m = b.dataset.m; newsModeDraw(); newsSave(); newsReset(); };
+  b.onclick = function () { if (newsMode() === b.dataset.m && NV.m) return; NV.m = b.dataset.m; newsModeDraw(); newsSave(); newsReset(); };
 });
 newsModeDraw();
-function newsOpen(t) {
-  if (t != null && t !== NEWS.t) { NEWS.t = t; NEWS.open = false; }
+function newsOpen() {
   newsFilt();
   if (!NEWS.open) { NEWS.open = true; newsReset(); }
   clearInterval(NEWS.poll); NEWS.poll = setInterval(function () { newsPoll(true); }, 60000);
@@ -1416,6 +1483,65 @@ function newsOpen(t) {
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
   if (TAB === 't-news' && es[0].isIntersecting && NEWS.items.length) newsMore();
 }, { rootMargin: '400px' }).observe($('n-more'));
+/* «+»: тикер или тема вручную (п.8). Тикер - как в «Рынках» (можно с $); иначе - тема, не больше ручки tmax. */
+function newsAddSheet() {
+  var box = mk('div'), inp = mk('input', 'ninp');
+  box.appendChild(mk('div', 'sh-t', T('news.add')));
+  inp.placeholder = T('news.add_ph'); inp.autocomplete = 'off'; inp.maxLength = 40; box.appendChild(inp);
+  box.appendChild(mk('div', 'snote', T('news.add_note', { n: NEWS.cfg.tmax || 5 })));
+  sheet(box, [[T('common.close'), null], [T('news.add_btn'), function () {
+    var v = String(inp.value || '').trim().replace(/\s+/g, ' ');
+    var tick = v.replace(/^\$/, '').toUpperCase(), known = MKTS.some(function (m) { return short(m.symbol).toUpperCase() === tick; });
+    if (/^\$?[A-Za-z0-9]{1,15}$/.test(v) && (known || v.charAt(0) === '$' || v === v.toUpperCase())) newsAddTick(tick);
+    else if (NTOPIC.test(v) && NV.tp.indexOf(v) < 0) {
+      if (NV.tp.length >= (NEWS.cfg.tmax || 5)) return toast(T('news.tp_max', { n: NEWS.cfg.tmax || 5 }), 3000, 'err');
+      NV.tp = NV.tp.concat([v]); newsSave();
+    } else return;
+    newsFilt(); newsReset();
+  }, 'go']]);
+  setTimeout(function () { inp.focus(); }, 50);
+}
+/* РУЧНОЙ ПОИСК (п.6): сначала кэш ящика, мгновенно (все слова - И); «Искать глубже в X» - живой запрос через бота,
+   лимит на человека в сутки - ручка; глубина чипами 24 ч · 3 дня · 7 дней · 14 дней (не больше ручки dmax). */
+function newsSbar() {
+  var row = $('n-sbar'); row.textContent = '';
+  NDAYS.filter(function (d) { return d <= (NEWS.cfg.dmax || 14); }).forEach(function (d) {
+    var b = mk('button', 'chip hit' + (NV.qd === d ? ' on' : ''), daysLabel(d)); b.dataset.d = d;
+    b.onclick = function () { NV.qd = d; newsSave(); newsSbar(); newsReset(); }; row.appendChild(b);
+  });
+  row.appendChild(mk('span', 'fsep'));
+  var dp = mk('button', 'chip hit deep', T('news.deep')); dp.id = 'n-deep'; dp.disabled = !NEWS.q || NEWS.cfg.deep === 0;
+  dp.onclick = newsDeep; row.appendChild(dp);
+}
+function newsQOpen() { $('t-news').classList.add('qmode'); $('t-news').querySelector('.mtop').classList.add('find'); newsSbar(); $('n-q').focus(); }
+function newsQClose(quiet) {
+  var was = NEWS.q; NEWS.q = ''; NEWS.deepAt = 0; NEWS.deepN = null; $('n-q').value = '';
+  $('t-news').classList.remove('qmode'); $('t-news').querySelector('.mtop').classList.remove('find');
+  if (was && !quiet) newsReset();
+}
+$('n-find').onclick = newsQOpen;
+$('n-qx').onclick = function () { newsQClose(); };
+$('n-q').oninput = function () {
+  clearTimeout(newsQOpen._t);
+  newsQOpen._t = setTimeout(function () { var v = $('n-q').value.trim().slice(0, 80);
+    if (v === NEWS.q) return; NEWS.q = v; NEWS.deepAt = 0; NEWS.deepN = null; newsSbar(); newsReset(); }, 400);
+};
+async function newsDeep() {
+  if (!NEWS.q) return;
+  var b = $('n-deep'); b.disabled = true;
+  try {
+    var t = await pass();
+    var r = await fetch(API_BASE + '/vapi/news_deep', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'X-Vapi-Ticket': t },
+      IN_TG ? { 'X-Init-Data': TG.initData } : {}), body: JSON.stringify({ q: NEWS.q }) });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 429) { txt($('n-more'), T('news.deep_limit', { n: j.limit != null ? j.limit : NEWS.cfg.deep })); return; }
+    if (!r.ok) throw new Error(j.error || r.status);
+    NEWS.deepAt = Date.now(); NEWS.deepN = j.left != null ? j.left : null; NEWS.tries = 0;
+    txt($('n-more'), NEWS.deepN != null ? T('news.deep_left', { q: NEWS.q, n: NEWS.deepN }) : T('news.deep_wait', { q: NEWS.q }));
+    setTimeout(newsRetry, j.fresh ? 300 : 15000); NEWS.tries = 1;
+  } catch (e) { txt($('n-more'), T('news.deep_fail', { why: e.message })); }
+  finally { b.disabled = false; }
+}
 $('n-set').onclick = function () {
   var box = mk('div'), ix = mk('input', 'ninp'), it = mk('input', 'ninp');
   box.appendChild(mk('div', 'sh-t', T('news.mine')));
@@ -1460,7 +1586,7 @@ $('d-more').onclick = function () {
   var t = short(SYM).toUpperCase(), box = mk('div'), ls = mk('div');
   box.appendChild(mk('div', 'sh-t', T('more.head', { s: symLabel(SYM) })));
   box.appendChild(moreRow(T('more.news', { t: t }), T('more.news_s'), function () {
-    $('sheet').classList.remove('on'); NEWS.t = t; NEWS.open = false; tab('t-news'); }));
+    $('sheet').classList.remove('on'); newsAddTick(t); NEWS.open = false; newsQClose(true); tab('t-news'); }));
   box.appendChild(moreRow(T('more.liq'), NS_URL ? T('more.liq_s', { t: t }) : T('more.no_ns'), NS_URL ? function () { nsOpen('t_liq', t); } : null));
   /* «Умных денег на перпах» здесь нет (Ren 03.12): экран Nansen «Live» - лента ВЫЗОВОВ бота (телеметрия), а не
      сделки; позиции крупных кошельков по тикеру - в карте выше. Пункт вводил в заблуждение. */
@@ -1708,7 +1834,7 @@ $('b-hist').onclick = async function () {
     }
   }
   [['trades', T('hist.trades')], ['fills', T('hist.fills')], ['orders', T('hist.orders')]].forEach(function (x) {
-    var b = mk('button', 'chip hit', x[1]); b.dataset.k = x[0]; b.onclick = function () { HKIND = x[0]; draw(); }; chips.appendChild(b);
+    var b = mk('button', 'chip hit', x[1]); b.dataset.k = x[0]; b.onclick = function () { HKIND = x[0]; draw(); uiSave(); }; chips.appendChild(b);
   });
   box.appendChild(chips); box.appendChild(list); draw();
   sheet(box, [[T('common.close'), null]]);
@@ -1837,7 +1963,7 @@ async function openCard(c) {
   var refRow = mk('div', 'cardref'), ri = mk('input'), rs = mk('button', 'hit', T('tpsl.save'));
   [['usd', 'card.usd'], ['ref', 'card.ref'], ['bot', 'card.bot']].forEach(function (x) {
     var l = mk('label', 'cardopt'), i = mk('input'); i.type = 'checkbox'; i.checked = !!CARD_OPT[x[0]]; i.dataset.opt = x[0];
-    i.onchange = function () { CARD_OPT[x[0]] = i.checked; store('vtrade.card', JSON.stringify(CARD_OPT));
+    i.onchange = function () { CARD_OPT[x[0]] = i.checked; uiSave();
       refRow.style.display = CARD_OPT.ref ? '' : 'none'; redraw(); };
     l.appendChild(i); l.appendChild(mk('span', '', T(x[1]))); opts.appendChild(l);
   });
@@ -1872,10 +1998,10 @@ var STATUS = { filled: T('st.filled'), canceled: T('st.canceled'), cancelled: T(
 function who(o) { return o === 'strategy' ? T('own.strategy') : o === 'manual' ? T('own.manual') : T('own.other'); }
 
 /* ═══ РЫНКИ ═══ */
-$('m-q').oninput = drawMkts;
+$('m-q').oninput = function () { drawMkts(); uiSave(); };
 /* Поиск - лупой в шапке (Ren 02.12): тап раскрывает поле поверх шапки, крестик чистит и сворачивает. */
 $('m-find').onclick = function () { $('m-top').classList.add('find'); $('m-q').focus(); };
-$('m-qx').onclick = function () { $('m-q').value = ''; $('m-top').classList.remove('find'); drawMkts(); };
+$('m-qx').onclick = function () { $('m-q').value = ''; $('m-top').classList.remove('find'); drawMkts(); uiSave(); };
 /* ═══ РЫНКИ КАК НА ДЕСКТОПЕ VARIATIONAL (ТЗ 30.11 §3) ═══
    Вкладки «Все · Крипта · TradFi · Мои»; сортировка — объём 24 ч (по умолчанию), изменение,
    OI, фандинг. Строка: логотип, тикер, цена, изменение; второй строкой мелко «объём · OI ·
@@ -1921,7 +2047,7 @@ function pubLine(p) {
 document.querySelectorAll('#m-sort button').forEach(function (b) {
   b.onclick = function () {
     if (SORT === b.dataset.s) DIR = -DIR; else { SORT = b.dataset.s; DIR = -1; }
-    store('vtrade.sort', SORT); store('vtrade.dir', DIR > 0 ? 'asc' : 'desc'); drawSorts(); drawMkts(); };
+    uiSave(); drawSorts(); drawMkts(); };
 });
 drawSorts();
 /* ОБНОВЛЕНИЕ НА МЕСТЕ (Ren 01.12: раз в 10 с список перерисовывался и прыгал наверх).
@@ -1977,7 +2103,7 @@ function drawMkts(soft) {
     var sub = mk('div', 'sub'), b = mk('b'), c = mk('span');
     mid.appendChild(sub); px.appendChild(b); px.appendChild(c);
     r.appendChild(mid); r.appendChild(px);
-    r.onclick = function () { SYM = m.symbol; store('vtrade.sym', SYM); tab('t-trade'); };
+    r.onclick = function () { SYM = m.symbol; tab('t-trade'); };
     box.appendChild(r);
     MROWS[m.symbol] = { sub: sub, px: b, ch: c, logo: lg, iconed: !!ICONS };
     fillMkt(m);
@@ -2029,7 +2155,7 @@ function drawFilt() {
     var b = mk('button', 'chip hit' + (cls ? ' ' + cls : '') + (on ? ' on' : ''));
     if (typeof label === 'string') b.textContent = label; else label.forEach(function (x) { b.appendChild(x); });
     b.dataset[attr[0]] = attr[1];
-    b.onclick = function () { set(); drawFilt(); drawMkts(); };
+    b.onclick = function () { set(); drawFilt(); drawMkts(); uiSave(); };
     row.appendChild(b);
   }
   function sep() { row.appendChild(mk('span', 'fsep')); }
@@ -2061,7 +2187,7 @@ function starEl(on) {
 function favToggle(sym) {
   var i = FAV.indexOf(sym);
   if (i >= 0) FAV.splice(i, 1); else FAV.push(sym);
-  store('vtrade.fav', JSON.stringify(FAV));
+  uiSave();
   if (sym === SYM) drawStar();
 }
 
@@ -2176,7 +2302,7 @@ function drawUnits() { var mk_ = curPrice();
 function drawStar() { var on = FAV.indexOf(SYM) >= 0, p = $('d-star').querySelector('svg');
   p.setAttribute('fill', on ? '#E2B35A' : 'none'); p.setAttribute('stroke', on ? '#E2B35A' : '#6F7A90'); }
 $('d-star').onclick = function () { var i = FAV.indexOf(SYM);
-  if (i >= 0) FAV.splice(i, 1); else FAV.push(SYM); store('vtrade.fav', JSON.stringify(FAV)); drawStar();
+  if (i >= 0) FAV.splice(i, 1); else FAV.push(SYM); uiSave(); drawStar();
   toast(T(i >= 0 ? 'trade.fav_off' : 'trade.fav_on', { s: short(SYM) }), 2000, 'ok'); };
 $('d-pick').onclick = function () { tab('t-mkt'); };
 /* График на весь экран (§5): Telegram — requestFullscreen и альбомная ориентация, где есть;
@@ -2201,7 +2327,7 @@ document.addEventListener('fullscreenchange', function () {
 });
 document.querySelectorAll('#d-tf button').forEach(function (b) {
   b.onclick = function () { TF = b.dataset.tf;
-    document.querySelectorAll('#d-tf button').forEach(function (x) { x.classList.toggle('on', x === b); }); chartLoad(); };
+    document.querySelectorAll('#d-tf button').forEach(function (x) { x.classList.toggle('on', x === b); }); chartLoad(); uiSave(); };
 });
 /* Ползунок — логарифмический, от $10 до потолка (доступно × плечо, не больше $100 000):
    в линейной шкале $100 и $500 жались бы к левому краю. */
@@ -2218,6 +2344,7 @@ function setUsd(v, from) {
   var lev = symLev(); txt($('d-margin'), lev ? money(USD / lev) : '—');
   slideFill(); drawUnits();
   if ($('d-tpsl').classList.contains('on')) pendPreview();
+  uiSave();
 }
 $('d-slide').oninput = function () { setUsd(fromPos(+this.value), 'slide'); };
 $('d-usd').oninput = function () { if (this.value) setUsd(this.value, 'input'); };
@@ -2230,7 +2357,7 @@ document.querySelectorAll('#d-pre button').forEach(function (b) { b.onclick = fu
    Двойное нажатие: одноразовый nonce на нажатие и кнопки заперты, пока заявка в пути. */
 var CONFIRM = load('vtrade.confirm') === '1';
 $('d-confirm').checked = CONFIRM;
-$('d-confirm').onchange = function () { CONFIRM = this.checked; store('vtrade.confirm', CONFIRM ? '1' : null); };
+$('d-confirm').onchange = function () { CONFIRM = this.checked; uiSave(); };
 var OWNER_UID = 360135907;            /* замер «принята за · позиция за» видит только владелец */
 function myUid() { try { if (IN_TG) return +TG.initDataUnsafe.user.id; } catch (e) {} return +(AUTH.uid || 0); }
 var SENDING = false, FOLLOW = null;
@@ -2413,7 +2540,7 @@ async function confirmTrade(side) {
 /* ═══ ПОЗИЦИИ ═══ */
 document.querySelectorAll('#pos-f button').forEach(function (b) {
   b.onclick = function () { PF = b.dataset.f;
-    document.querySelectorAll('#pos-f button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawPos(); };
+    document.querySelectorAll('#pos-f button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawPos(); uiSave(); };
 });
 /* Пауза площадки (Ren 30.11): signer отдаёт последние известные данные и paused_s —
    на экране они остаются, рядом «обновлено N с назад» и ОДНА строка с отсчётом. */
@@ -2639,6 +2766,101 @@ $('b-closeall').onclick = function () {
   }, 'go red']]);
 };
 
+/* ═══ СОСТОЯНИЕ «ТОРГОВЛИ» (Ren 03.12 п.4, п.7): всё, что человек оставил, - на сервере по uid ═══
+   Вкладка, пара, таймфрейм, размер, фильтры и сортировка «Рынков», избранное, «подтверждать сделки», вид «Позиций» и
+   истории, что на карточке PnL, поиск «Рынков», лента «Новостей» - ОДИН объект. Хранит signer (действие ui, та же сессия
+   приёмника, что и в Telegram, и в браузере): следующее открытие на любом устройстве - в том же виде. Этот браузер
+   держит копию (первый кадр без ожидания сети); новее - чья метка ts больше. Сервер ещё не знает ui (страница новее
+   выкладки perp-1) - живёт копия этого браузера, как раньше. Всплывающие (ⓘ, TP/SL, листы) не запоминаются:
+   они закрываются тапом мимо и по смене пары. */
+var UIS = { ts: 0, ready: false, srv: false, hold: true, t: 0, busy: false, again: false };
+var UI_TABS = ['t-port', 't-mkt', 't-trade', 't-pos', 't-news'], UI_SYM = /^[A-Z0-9]{1,15}-(PERP|SWAP)$/i;
+function uiSnap() {
+  var cards = {}; Object.keys(CARD_OPT || {}).forEach(function (k) { if (/^[a-z_]{1,12}$/.test(k)) cards[k] = !!CARD_OPT[k]; });
+  return { ts: UIS.ts, tab: TAB, sym: SYM, tf: TF, usd: USD, kind: KIND, ct: CT, cat: CAT, sort: SORT, dir: DIR, pf: PF, hk: HKIND,
+           cf: CONFIRM ? 1 : 0, fav: FAV.filter(function (s) { return UI_SYM.test(s); }).slice(0, 150), card: cards,
+           mq: String($('m-q').value || '').slice(0, 40),
+           news: { v: NV.v, k: NV.k, s: NV.s, mx: NV.mx, mt: NV.mt, m: NV.m, tk: NV.tk, tp: NV.tp, qd: NV.qd } };
+}
+/* Чужое и битое не проезжает: каждое поле по своей закрытой форме, иначе остаётся прежнее. */
+function uiApply(o) {
+  if (!o || typeof o !== 'object') return;
+  if (UI_TABS.indexOf(o.tab) >= 0) TAB = o.tab;
+  if (UI_SYM.test(o.sym || '')) SYM = o.sym;
+  if (document.querySelector('#d-tf button[data-tf="' + String(o.tf).replace(/[^0-9a-z]/g, '') + '"]')) TF = o.tf;
+  if (isFinite(+o.usd) && +o.usd >= 1 && +o.usd <= 100000) USD = Math.round(+o.usd);
+  if (['all', 'fav', 'crypto', 'tradfi'].indexOf(o.kind) >= 0) KIND = o.kind;
+  if (['all', 'perp', 'swap'].indexOf(o.ct) >= 0) CT = o.ct;
+  if (/^[a-z]{2,8}$/.test(o.cat || '')) CAT = o.cat;
+  if (SORTS[o.sort]) { SORT = o.sort; DIR = +o.dir > 0 ? 1 : -1; }
+  if (document.querySelector('#pos-f button[data-f="' + String(o.pf).replace(/[^a-z]/g, '') + '"]')) PF = o.pf;
+  if (['trades', 'fills', 'orders'].indexOf(o.hk) >= 0) HKIND = o.hk;
+  if (o.cf != null) CONFIRM = !!o.cf;
+  if (Array.isArray(o.fav)) FAV = o.fav.filter(function (s) { return UI_SYM.test(s); }).slice(0, 150);
+  if (o.card && typeof o.card === 'object') { CARD_OPT = {}; Object.keys(o.card).forEach(function (k) { if (/^[a-z_]{1,12}$/.test(k)) CARD_OPT[k] = !!o.card[k]; }); }
+  if (typeof o.mq === 'string') $('m-q').value = o.mq.slice(0, 40);
+  if (o.news && typeof o.news === 'object') NV = nvNorm(o.news);
+  if (+o.ts > 0) UIS.ts = +o.ts;
+}
+/* Экран - по состоянию: всё, что рисуется не само. */
+function uiDraw() {
+  document.querySelectorAll('#d-tf button').forEach(function (x) { x.classList.toggle('on', x.dataset.tf === TF); });
+  document.querySelectorAll('#pos-f button').forEach(function (x) { x.classList.toggle('on', x.dataset.f === PF); });
+  $('d-confirm').checked = CONFIRM;
+  $('m-top').classList.toggle('find', !!$('m-q').value);
+  drawSorts(); newsModeDraw(); NEWS.open = false;
+  if (MKTS.length) { drawFilt(); drawMkts(true); }
+}
+/* Записать: копия - сразу, сервер - через 0,8 с тишины (ползунок размера не шлёт по запросу на шаг). */
+function uiSave() {
+  if (UIS.hold) return;                     /* старт и применение чужого состояния - не «человек поменял» */
+  UIS.ts = Date.now();
+  store('vtrade.ui', JSON.stringify(uiSnap()));
+  clearTimeout(UIS.t);
+  if (UIS.ready && UIS.srv) UIS.t = setTimeout(uiPush, 800);
+}
+async function uiPush() {
+  clearTimeout(UIS.t);
+  if (UIS.busy) { UIS.again = true; return; }
+  UIS.busy = true;
+  try {
+    var r = await call('ui', { ui: uiSnap() });
+    if (r && r.rule === 'unknown_action') UIS.srv = false;
+  } catch (e) {}
+  UIS.busy = false;
+  if (UIS.again) { UIS.again = false; uiPush(); }
+}
+/* Ушёл со страницы - отправить, не дожидаясь паузы. */
+document.addEventListener('visibilitychange', function () { if (document.hidden && UIS.ready && UIS.srv && UIS.t) uiPush(); });
+/* Старт: копия этого браузера (если есть) - до первого кадра. Прежние отдельные ключи (sym, fav, sort…) и nv= из
+   ссылки уже прочитаны в объявлениях - это и есть состояние человека, у которого копии ещё нет. */
+function uiInit() {
+  var o = null; try { o = JSON.parse(load('vtrade.ui') || 'null'); } catch (e) {}
+  if (o) uiApply(o);
+  uiDraw();
+}
+/* Сервер: новее копии - применить и перерисовать; старше или пусто - отправить копию (первый раз - перенос со
+   старых ключей этого браузера). */
+async function uiPull() {
+  var r = null;
+  try { r = await call('ui'); } catch (e) {}
+  UIS.ready = true;
+  UIS.srv = !!(r && r.ok);
+  var s = UIS.srv && r.ui && typeof r.ui === 'object' ? r.ui : {};
+  if (UIS.srv && +s.ts > UIS.ts && UIS.hold) {
+    var was = TAB;
+    uiApply(s); uiDraw(); setUsd(USD);
+    store('vtrade.ui', JSON.stringify(uiSnap()));
+    if (TAB !== was || TAB === 't-trade' || TAB === 't-news') tab(TAB);
+  }
+  UIS.hold = false;
+  if (UIS.srv && !(+s.ts >= UIS.ts && +s.ts > 0)) { if (!UIS.ts) UIS.ts = Date.now(); uiPush(); }
+}
+/* Человек начал действовать до ответа сервера - его действие главнее: отпустить запись сразу. */
+['pointerdown', 'keydown'].forEach(function (ev) {
+  document.addEventListener(ev, function () { if (UIS.hold && UIS.inited) UIS.hold = false; }, true);
+});
+
 /* ═══ СТАРТ ═══ */
 (async function start() {
   if (!INTAKE) return gate(T('gate.no_intake'));
@@ -2648,7 +2870,7 @@ $('b-closeall').onclick = function () {
     return gate(String(e.message || e));
   }
   $('gate').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'grid';
-  setUsd(500); tab('t-port'); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000); icons();
+  uiInit(); setUsd(USD); tab(TAB); UIS.inited = true; uiPull(); ch24(); setInterval(ch24, 120000); market(); setInterval(market, 10000); icons();
   var pairs = function () { call('markets').then(function (m) { if (m.ok) { MKTS = m.markets || []; drawFilt(); drawMkts(true); drawMark(); } }).catch(function () {}); };
   pairs(); setInterval(pairs, 600000);   /* пары тестнета — раз в 10 минут, цен signer не читает */
 })();

@@ -209,7 +209,7 @@ body.trade main{padding-bottom:0}
 .ov-top .tfrow{padding:0;gap:2px}
 .ov-top .tf{height:26px;padding:0 9px;background:rgba(14,18,28,.72)}
 .ov-top .tf.on{background:rgba(217,81,239,.32)}
-.ov-top #d-info{margin-left:auto}
+.ov-top #d-more{margin-left:auto}
 .ov-top .tf{padding:0 8px}
 .fsbtn{width:30px;height:30px;flex:none;border-radius:9px;border:0;background:rgba(14,18,28,.72);color:var(--soft);display:flex;align-items:center;justify-content:center}
 .fspx{display:none;font-weight:800;font-size:14px;margin-left:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -317,11 +317,33 @@ body.trade main{padding-bottom:0}
   background:transparent;color:var(--down-t);font-size:14px;font-weight:800}
 
 /* ── Нижняя панель ── */
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   padding:10px 8px max(14px,env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--line);z-index:5}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:var(--dim);
   font-size:11px;font-weight:600;padding:6px 0;min-height:48px}
 nav button.on{color:var(--acc-t);font-weight:700}
+/* ── Новости ── */
+#n-list{padding:0 12px}
+.nitem{padding:10px 12px;margin-top:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.nmeta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden}
+.nmeta .nsrc{flex:none;font-weight:800;font-size:10px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--soft)}
+.nmeta .nau{overflow:hidden;text-overflow:ellipsis}
+.nmeta .nbadge{flex:none;font-weight:700;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(217,81,239,.14);color:var(--acc-t)}
+.nmeta .nkind{flex:none;font-size:10px;color:var(--dim2)}
+.ntitle{margin-top:5px;font-weight:700;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nbody{margin-top:3px;font-size:13px;line-height:1.4;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.nitem.open .ntitle,.nitem.open .nbody{-webkit-line-clamp:unset;display:block}
+.nlink{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc-t);text-decoration:none;padding:4px 0}
+.newpill{display:none;position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;
+  height:34px;padding:0 14px;border-radius:17px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.newpill.on{display:block}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 12px;margin-top:8px;
+  border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px;font-weight:700;text-align:left}
+.mrow small{display:block;font-size:11px;font-weight:600;color:var(--dim);margin-top:2px}
+.mrow[disabled]{opacity:.5}
+.lsbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;background:rgba(255,255,255,.08)}
+.lsbar i{display:block;height:100%;background:var(--up)}.lsbar b{display:block;height:100%;flex:1;background:var(--down)}
+.ninp{width:100%;height:42px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px}
 
 /* ── Лист подтверждения и тост ── */
 .sheet{position:fixed;inset:0;background:rgba(3,5,12,.66);display:none;align-items:flex-end;z-index:9}
@@ -433,6 +455,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
     <button class="tf hit" data-tf="1d" data-t="tf.1d">1д</button><button class="tf hit" data-tf="1w" data-t="tf.1w">1н</button>
       </div>
       <span class="fspx" id="d-fspx"></span>
+      <button class="fsbtn hit" id="d-more" aria-label="Ещё" data-t-aria="more.title"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       <button class="fsbtn hit" id="d-info" aria-label="О графике" data-t-aria="chart.info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
       <button class="fsbtn hit" id="d-full" aria-label="На весь экран" data-t-aria="trade.full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
@@ -477,13 +500,25 @@ nav button.on{color:var(--acc-t);font-weight:700}
   <button id="b-closeall" class="wide-red" style="display:none" data-t="pos.closeall">Закрыть все мои ручные</button>
   <div class="foot" id="pos-note"></div>
 </section>
+<!-- НОВОСТИ (Ren 03.12 §2): общий кэш ящика (/vapi/news), грузятся только когда вкладка открыта;
+     новые сверху - плашкой «N новых», а не вставкой, которая сдвигает читаемое. -->
+<section id="t-news">
+  <div class="top mtop"><span class="h1" data-t="nav.news">Новости</span><span class="topsub" id="n-sub"></span>
+    <button class="findbtn" id="n-set" aria-label="Мои источники" data-t-aria="news.mine"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E98AD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+  <div class="chips frow" id="n-filt"></div>
+  <button class="newpill" id="n-new"></button>
+  <div id="n-list"></div>
+  <div class="foot" id="n-more"></div>
+</section>
 </main>
+
 
 <nav id="nav" style="display:none">
   <button data-tab="t-port" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M3 10h18"/></svg><span data-t="nav.port">Портфель</span></button>
   <button data-tab="t-mkt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span data-t="nav.mkt">Рынки</span></button>
   <button data-tab="t-trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg><span data-t="nav.trade">Сделка</span></button>
   <button data-tab="t-pos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg><span data-t="nav.pos">Позиции</span></button>
+  <button data-tab="t-news"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h11v14H7a2 2 0 01-2-2V5z"/><path d="M16 9h3v8a2 2 0 01-2 2"/><path d="M8 9h5M8 13h5"/></svg><span data-t="nav.news">Новости</span></button>
 </nav>
 
 <div class="sheet" id="sheet"><div class="in" id="sheet-in"></div></div>
@@ -491,7 +526,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '8a19ce2d36db';
+var VERSION = 'f5a4813871b6';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -522,6 +557,48 @@ var L = {
   'nav.mkt': ['Рынки', 'Markets'],
   'nav.trade': ['Сделка', 'Trade'],
   'nav.pos': ['Позиции', 'Positions'],
+  'nav.news': ['Новости', 'News'],
+  'news.mine': ['Мои источники', 'My sources'],
+  'news.all_venues': ['Все площадки', 'All venues'],
+  'news.k.listing': ['Листинги', 'Listings'],
+  'news.k.product': ['Продукт', 'Product'],
+  'news.k.token': ['Токен и аирдропы', 'Token & airdrops'],
+  'news.k.points': ['Поинты', 'Points'],
+  'news.k.incident': ['Инциденты', 'Incidents'],
+  'news.k.news': ['Новость', 'News'],
+  'news.src.x': ['X', 'X'],
+  'news.src.tg': ['Telegram', 'Telegram'],
+  'news.fresh': ['{n} новых', '{n} new'],
+  'news.none': ['Свежего по этим фильтрам нет.', 'Nothing fresh for these filters.'],
+  'news.loading': ['Загружаю…', 'Loading…'],
+  'news.down': ['Новости сейчас не загрузились: {why}', 'News did not load: {why}'],
+  'news.end': ['Дальше - старше двух недель, их не храним.', 'Older than two weeks is not kept.'],
+  'news.pending': ['Ищу свежее по {t}…', 'Looking for fresh {t} news…'],
+  'news.link': ['Источник', 'Source'],
+  'news.min': ['{n} мин', '{n} min'],
+  'news.hour': ['{n} ч', '{n} h'],
+  'news.day': ['{n} д', '{n} d'],
+  'news.mine_x': ['Аккаунты X (до 5, через запятую)', 'X accounts (up to 5, comma separated)'],
+  'news.mine_tg': ['Каналы Telegram (до 5, через запятую)', 'Telegram channels (up to 5, comma separated)'],
+  'news.mine_note': ['Свои источники попадают в общий сбор раз в 15 минут; видишь их только ты.', 'Your sources join the shared collection every 15 minutes; only you see them.'],
+  'news.save': ['Сохранить', 'Save'],
+  'news.sub': ['перп-DEX · X и Telegram', 'perp DEX · X and Telegram'],
+  'more.title': ['Ещё', 'More'],
+  'more.head': ['{s} · ещё', '{s} · more'],
+  'more.news': ['Новости по {t}', '{t} news'],
+  'more.news_s': ['X и Telegram, общий кэш', 'X and Telegram, shared cache'],
+  'more.liq': ['Карта ликвидаций и крупные позиции', 'Liquidation map and large positions'],
+  'more.liq_s': ['Nansen, перпы Hyperliquid по {t}', 'Nansen, Hyperliquid perps for {t}'],
+  'more.sm': ['Умные деньги на перпах', 'Smart money on perps'],
+  'more.sm_s': ['Nansen, живая лента сделок', 'Nansen, live trades feed'],
+  'more.no_ns': ['Nansen-экраны сейчас не подключены', 'Nansen screens are not connected right now'],
+  'more.ls': ['Long/Short по {t}', '{t} long/short'],
+  'more.ls_s': ['Binance, доля аккаунтов, USDT-M', 'Binance, share of accounts, USDT-M'],
+  'more.ls_wait': ['Спрашиваю Binance…', 'Asking Binance…'],
+  'more.ls_val': ['Лонг {l} · Шорт {s} · L/S {r}', 'Long {l} · Short {s} · L/S {r}'],
+  'more.ls_ago': ['сутки назад L/S {r}', '24 h ago L/S {r}'],
+  'more.ls_none': ['У Binance нет фьючерса {t}USDT', 'Binance has no {t}USDT future'],
+  'more.ls_down': ['Binance не ответил: {why}', 'Binance did not answer: {why}'],
   /* вход */
   'gate.no_intake': ['Страница открыта без адреса приёмника. Откройте «Торговлю» из бота.',
                      'The page was opened without the intake address. Open Trading from the bot.'],
@@ -1005,8 +1082,11 @@ var ICONS = null;
 var CLS_ICON = { metal: ['M5 15l3-6h8l3 6z', 'M9 9l1.5-3h3L15 9'], oil: ['M12 4c3 4.5 5 7.3 5 10a5 5 0 0 1-10 0c0-2.7 2-5.5 5-10z'],
                  equity: ['M5 18V12M10 18V8M15 18V11M20 18V6'], index: ['M4 16l5-5 4 3 7-7', 'M15 7h5v5'],
                  etf: ['M4 7h16M4 12h16M4 17h10'] };
+/* Ключ картинки (Ren 03.12): PERP - тикер без суффикса, SWAP - полный символ: US500-PERP (фонд SPDR) и
+   US500-SWAP (индекс) - разные картинки. Тот же ключ, что у tools/vtrade_icons.icon_key. */
+function iconKey(sym) { var s = String(sym || '').toUpperCase(); return /-SWAP$/.test(s) ? s : short(s).toUpperCase(); }
 function logo(el, sym) {
-  var t = short(sym).toUpperCase(), I = ICONS, i = I && I.map ? I.map[t] : undefined;
+  var t = iconKey(sym), I = ICONS, i = I && I.map ? I.map[t] : undefined;
   el.textContent = ''; el.style.backgroundImage = ''; el.style.background = '';
   if (i != null) {
     var s = el.offsetWidth || 40, cols = I.cols || 24, rows = Math.ceil(Object.keys(I.map).length / cols) || 1;
@@ -1122,11 +1202,218 @@ function tab(id) {
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
   window.scrollTo(0, 0);
   if (id === 't-trade') chartLoad();
+  if (id === 't-news') newsOpen(); else clearInterval(NEWS.poll);
   tick(true);
 }
 document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
 $('b-topos').onclick = function () { tab('t-pos'); };
 $('b-totrade').onclick = function () { tab('t-trade'); };
+
+/* ═══ НОВОСТИ (Ren 03.12 §2) ═══
+   Только чтение из общего кэша ящика (/vapi/news): ни одного запроса, пока вкладка не открыта, и
+   ни одного к X - туда ходит бот по расписанию. Настройки (площадки, тип, источник, свои X и TG)
+   приезжают ссылкой (nv=) из базы бота и уходят обратно сигналом vnewsp; вне Telegram - только
+   в этом браузере. Новые сверху - плашкой, подгрузка старых - при прокрутке. */
+var NVENUES = [['variational', 'Variational'], ['hyperliquid', 'Hyperliquid'], ['lighter', 'Lighter'], ['entropy', 'Entropy'],
+               ['edgex', 'edgeX'], ['grvt', 'GRVT'], ['paradex', 'Paradex'], ['aster', 'Aster'], ['drift', 'Drift'], ['apex', 'ApeX']];
+var NKINDS = ['listing', 'product', 'token', 'points', 'incident'];
+var NKIND_KEY = { listing: 'news.k.listing', product: 'news.k.product', token: 'news.k.token', points: 'news.k.points',
+                  incident: 'news.k.incident', news: 'news.k.news' };
+var NHANDLE = /^[A-Za-z0-9_]{1,15}$/, NCHAN = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
+function nvParse(raw) {
+  var o = { v: [], k: [], s: 'all', mx: [], mt: [] }, vk = NVENUES.map(function (x) { return x[0]; });
+  String(raw || '').slice(0, 600).split(';').forEach(function (p) {
+    var i = p.indexOf('='), k = p.slice(0, i), v = p.slice(i + 1).split(',').filter(Boolean).slice(0, 12);
+    if (k === 'v') o.v = v.filter(function (x) { return vk.indexOf(x) >= 0; });
+    else if (k === 'k') o.k = v.filter(function (x) { return NKINDS.indexOf(x) >= 0; });
+    else if (k === 's' && /^(x|tg|all)$/.test(v[0] || '')) o.s = v[0];
+    else if (k === 'mx') o.mx = v.filter(function (x) { return NHANDLE.test(x); }).slice(0, 5);
+    else if (k === 'mt') o.mt = v.filter(function (x) { return NCHAN.test(x); }).slice(0, 5);
+  });
+  return o;
+}
+function nvStr(o) {
+  var a = [];
+  if (o.v.length) a.push('v=' + o.v.join(','));
+  if (o.k.length) a.push('k=' + o.k.join(','));
+  if (o.s !== 'all') a.push('s=' + o.s);
+  if (o.mx.length) a.push('mx=' + o.mx.join(','));
+  if (o.mt.length) a.push('mt=' + o.mt.join(','));
+  return a.join(';');
+}
+/* нет настроек вовсе - Variational по умолчанию (Ren 03.12); пустое v - все площадки */
+var NV = (function () { var r = qp('nv') || load('vtrade.nv'); return r != null && r !== '' ? nvParse(r) : nvParse('v=variational'); })();
+var NEWS = { items: [], ids: {}, newest: 0, oldest: 0, end: false, busy: false, t: '', fresh: [], poll: 0, open: false, tries: 0 };
+function newsQuery() {
+  var q = [];
+  if (NEWS.t) q.push('t=' + encodeURIComponent(NEWS.t));
+  else if (NV.v.length) q.push('venue=' + NV.v.join(','));
+  if (NV.k.length) q.push('kind=' + NV.k.join(','));
+  if (NV.s !== 'all') q.push('src=' + NV.s);
+  var au = NV.mx.concat(NV.mt);
+  if (au.length) q.push('au=' + au.join(','));
+  return q.join('&');
+}
+function newsSave() {
+  var s = nvStr(NV); store('vtrade.nv', s);
+  clearTimeout(newsSave._t);
+  if (!IN_TG) return;
+  newsSave._t = setTimeout(function () {
+    fetch(API_BASE + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Init-Data': TG.initData },
+      body: JSON.stringify({ kind: 'vnewsp', nv: s }) }).catch(function () {});
+  }, 1500);
+}
+function newsFilt() {
+  var row = $('n-filt'), sl = row.scrollLeft; row.textContent = '';
+  function chip(label, on, set, cls) { var b = mk('button', 'chip hit' + (cls ? ' ' + cls : '') + (on ? ' on' : ''), label);
+    b.onclick = function () { set(); newsSave(); newsFilt(); newsReset(); }; row.appendChild(b); return b; }
+  function sep() { row.appendChild(mk('span', 'fsep')); }
+  if (NEWS.t) { chip(NEWS.t + ' ×', true, function () { NEWS.t = ''; }); sep(); }
+  chip(T('news.all_venues'), !NV.v.length, function () { NV.v = []; });
+  NVENUES.forEach(function (x) { var on = NV.v.indexOf(x[0]) >= 0;
+    chip(x[1], on, function () { NV.v = on ? NV.v.filter(function (y) { return y !== x[0]; }) : NV.v.concat([x[0]]); }); });
+  sep();
+  NKINDS.forEach(function (k) { var on = NV.k.indexOf(k) >= 0;
+    chip(T(NKIND_KEY[k]), on, function () { NV.k = on ? NV.k.filter(function (y) { return y !== k; }) : NV.k.concat([k]); }); });
+  sep();
+  [['x', 'news.src.x'], ['tg', 'news.src.tg']].forEach(function (x) {
+    chip(T(x[1]), NV.s === x[0], function () { NV.s = NV.s === x[0] ? 'all' : x[0]; }); });
+  row.scrollLeft = sl;
+}
+function newsAgo(ts) {
+  var m = Math.max(1, Math.round((Date.now() / 1000 - ts) / 60));
+  return m < 60 ? T('news.min', { n: m }) : m < 1440 ? T('news.hour', { n: Math.round(m / 60) }) : T('news.day', { n: Math.round(m / 1440) });
+}
+function newsRow(it) {
+  var c = mk('div', 'nitem'), meta = mk('div', 'nmeta');
+  meta.appendChild(mk('span', 'nsrc', it.src === 'tg' ? 'TG' : 'X'));
+  meta.appendChild(mk('span', 'nau', (it.src === 'x' ? '@' : '') + it.au));
+  meta.appendChild(mk('span', '', '· ' + newsAgo(it.ts)));
+  var vn = NVENUES.filter(function (x) { return x[0] === it.venue; })[0];
+  if (vn) meta.appendChild(mk('span', 'nbadge', vn[1]));
+  String(it.tick || '').split(',').filter(Boolean).slice(0, 2).forEach(function (t) { meta.appendChild(mk('span', 'nbadge', t)); });
+  if (it.kind !== 'news' && NKIND_KEY[it.kind]) meta.appendChild(mk('span', 'nkind', T(NKIND_KEY[it.kind])));
+  c.appendChild(meta);
+  var lines = String(it.text || '').split('\n'), head = lines[0].slice(0, 160), rest = (lines[0].length > 160 ? lines[0].slice(160) + '\n' : '') + lines.slice(1).join('\n');
+  c.appendChild(mk('div', 'ntitle', head));
+  if (rest.trim()) c.appendChild(mk('div', 'nbody', rest.trim()));
+  if (it.url) {
+    var a = mk('a', 'nlink', T('news.link')); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+    a.appendChild(svg(['M7 17L17 7M9 7h8v8'], 'currentColor', 12, 2.4));
+    a.onclick = function (e) { e.stopPropagation(); if (IN_TG && TG.openLink) { e.preventDefault(); TG.openLink(it.url); } };
+    c.appendChild(a);
+  }
+  c.onclick = function () { c.classList.toggle('open'); };
+  return c;
+}
+async function newsFetch(extra) {
+  var r = await fetch(API_BASE + '/vapi/news?' + [newsQuery(), extra].filter(Boolean).join('&'));
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok || !j.items) throw new Error(j.error || r.status);
+  return j;
+}
+function newsReset() {
+  NEWS.items = []; NEWS.ids = {}; NEWS.newest = 0; NEWS.oldest = 0; NEWS.end = false; NEWS.fresh = []; NEWS.tries = 0;
+  $('n-list').textContent = ''; $('n-new').classList.remove('on'); window.scrollTo(0, 0);
+  newsMore();
+}
+async function newsMore() {
+  if (NEWS.busy || NEWS.end) return;
+  NEWS.busy = true; txt($('n-more'), T('news.loading'));
+  try {
+    var j = await newsFetch(NEWS.oldest ? 'before=' + NEWS.oldest : '');
+    var box = $('n-list'), add = j.items.filter(function (it) { return !NEWS.ids[it.id]; });
+    add.forEach(function (it) { NEWS.ids[it.id] = 1; NEWS.items.push(it); box.appendChild(newsRow(it)); });
+    if (NEWS.items.length) { NEWS.newest = Math.max(NEWS.newest, NEWS.items[0].ts); NEWS.oldest = NEWS.items[NEWS.items.length - 1].ts; }
+    if (j.items.length < 30) NEWS.end = true;
+    txt($('n-more'), j.pending && NEWS.t ? T('news.pending', { t: NEWS.t }) : !NEWS.items.length ? T('news.none') : NEWS.end ? T('news.end') : '');
+    /* по тикеру свежего нет: бот ищет (не дольше минуты) - спросить ещё раз, без перерисовки уже показанного */
+    if (j.pending && NEWS.t && NEWS.tries < 4) { NEWS.tries++; setTimeout(function () { if (TAB === 't-news') { NEWS.end = false; newsPoll(true); } }, 15000); }
+  } catch (e) {
+    txt($('n-more'), T('news.down', { why: e.message }));
+  }
+  NEWS.busy = false;
+}
+/* Новые сверху - плашкой «N новых»: читаемое не сдвигается (Ren 03.12). Тап - вставить и наверх. */
+async function newsPoll(silent) {
+  if (TAB !== 't-news' || document.hidden || NEWS.busy) return;
+  try {
+    var j = await newsFetch('after=' + NEWS.newest);
+    var add = j.items.filter(function (it) { return !NEWS.ids[it.id] && !NEWS.fresh.some(function (f) { return f.id === it.id; }); });
+    if (!NEWS.items.length && add.length) { NEWS.fresh = add; return newsShowFresh(); }
+    NEWS.fresh = add.concat(NEWS.fresh);
+    var p = $('n-new'); txt(p, T('news.fresh', { n: NEWS.fresh.length })); p.classList.toggle('on', NEWS.fresh.length > 0);
+  } catch (e) { if (!silent) txt($('n-more'), T('news.down', { why: e.message })); }
+}
+function newsShowFresh() {
+  var box = $('n-list'), first = box.firstChild;
+  NEWS.fresh.slice().reverse().forEach(function (it) { NEWS.ids[it.id] = 1; NEWS.items.unshift(it); box.insertBefore(newsRow(it), first); first = box.firstChild; });
+  if (NEWS.items.length) NEWS.newest = NEWS.items[0].ts;
+  NEWS.fresh = []; $('n-new').classList.remove('on'); window.scrollTo(0, 0);
+  if (NEWS.items.length) txt($('n-more'), '');
+}
+$('n-new').onclick = newsShowFresh;
+function newsOpen(t) {
+  if (t != null && t !== NEWS.t) { NEWS.t = t; NEWS.open = false; }
+  txt($('n-sub'), T('news.sub'));
+  newsFilt();
+  if (!NEWS.open) { NEWS.open = true; newsReset(); }
+  clearInterval(NEWS.poll); NEWS.poll = setInterval(function () { newsPoll(true); }, 60000);
+}
+if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+  if (TAB === 't-news' && es[0].isIntersecting && NEWS.items.length) newsMore();
+}, { rootMargin: '400px' }).observe($('n-more'));
+$('n-set').onclick = function () {
+  var box = mk('div'), ix = mk('input', 'ninp'), it = mk('input', 'ninp');
+  box.appendChild(mk('div', 'sh-t', T('news.mine')));
+  box.appendChild(mk('div', 'sh-s', T('news.mine_x'))); ix.value = NV.mx.join(', '); ix.autocomplete = 'off'; box.appendChild(ix);
+  box.appendChild(mk('div', 'sh-s', T('news.mine_tg'))); it.value = NV.mt.join(', '); it.autocomplete = 'off'; box.appendChild(it);
+  box.appendChild(mk('div', 'snote', T('news.mine_note')));
+  function list(v, rx) { return v.split(/[\s,]+/).map(function (x) { return x.replace(/^@|^https?:\/\/(x\.com|twitter\.com|t\.me)\//, ''); })
+    .filter(function (x) { return rx.test(x); }).slice(0, 5); }
+  sheet(box, [[T('common.close'), null], [T('news.save'), function () {
+    NV.mx = list(ix.value, NHANDLE); NV.mt = list(it.value, NCHAN); newsSave(); newsFilt(); newsReset(); }, 'go']]);
+};
+
+/* ═══ «ЕЩЁ» ПО ТИКЕРУ (Ren 03.12 §3): всё дополнительное - за одной кнопкой, основной экран «Сделки»
+   не меняется. Ничего не грузится, пока лист не открыт: Long/Short - по тапу, прямо у Binance (CORS *);
+   Nansen - его же экранами (сцена бота liq_map и живая лента), адрес страницы приносит ссылка (ns=). */
+var NS_URL = /^https:\/\//.test(qp('ns') || '') ? qp('ns') : '';
+function moreRow(title, sub, fn) {
+  var b = mk('button', 'mrow'), l = mk('span'); l.appendChild(mk('span', '', title)); l.appendChild(mk('small', '', sub));
+  b.appendChild(l); b.appendChild(svg(['M9 6l6 6-6 6'], 'currentColor', 16, 2.2));
+  if (fn) b.onclick = fn; else b.disabled = true;
+  return b;
+}
+function nsOpen(screen, t) {
+  var u = NS_URL + (NS_URL.indexOf('?') >= 0 ? '&' : '?') + 'screen=' + screen + (t ? '&token=' + encodeURIComponent(t) : '');
+  location.href = u;           /* та же вкладка Telegram: страница Nansen с того же адреса Pages, подпись переживает переход */
+}
+async function moreLs(box, t) {
+  var line = mk('div', 'sh-s', T('more.ls_wait')); box.appendChild(line);
+  try {
+    var r = await fetch('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=' + encodeURIComponent(t) + 'USDT&period=1h&limit=25');
+    var j = await r.json().catch(function () { return null; });
+    if (r.status === 400 || !Array.isArray(j) || !j.length) return txt(line, r.ok || r.status === 400 ? T('more.ls_none', { t: t }) : T('more.ls_down', { why: r.status }));
+    var a = j[j.length - 1], l = +a.longAccount, sh = +a.shortAccount;
+    var share = function (v) { return nfmt(v * 100, { maximumFractionDigits: 1 }) + ' %'; };
+    txt(line, T('more.ls_val', { l: share(l), s: share(sh), r: nfmt(+a.longShortRatio, { maximumFractionDigits: 2 }) })
+      + (j.length > 24 ? ' · ' + T('more.ls_ago', { r: nfmt(+j[0].longShortRatio, { maximumFractionDigits: 2 }) }) : ''));
+    var bar = mk('div', 'lsbar'), i = mk('i'); i.style.width = Math.round(l * 100) + '%'; bar.appendChild(i); bar.appendChild(mk('b'));
+    box.appendChild(bar);
+  } catch (e) { txt(line, T('more.ls_down', { why: e.message })); }
+}
+$('d-more').onclick = function () {
+  var t = short(SYM).toUpperCase(), box = mk('div'), ls = mk('div');
+  box.appendChild(mk('div', 'sh-t', T('more.head', { s: symLabel(SYM) })));
+  box.appendChild(moreRow(T('more.news', { t: t }), T('more.news_s'), function () {
+    $('sheet').classList.remove('on'); NEWS.t = t; NEWS.open = false; tab('t-news'); }));
+  box.appendChild(moreRow(T('more.liq'), NS_URL ? T('more.liq_s', { t: t }) : T('more.no_ns'), NS_URL ? function () { nsOpen('t_liq', t); } : null));
+  box.appendChild(moreRow(T('more.sm'), NS_URL ? T('more.sm_s') : T('more.no_ns'), NS_URL ? function () { nsOpen('t_feed'); } : null));
+  var lsr = moreRow(T('more.ls', { t: t }), T('more.ls_s'), function () { lsr.disabled = true; moreLs(ls, t); });
+  box.appendChild(lsr); box.appendChild(ls);
+  sheet(box, [[T('common.close'), null]]);
+};
 
 /* ═══ ДАННЫЕ ═══ */
 var BOOK = null, BOOK_AT = 0, MKTS = [], CH24 = {}, SYM = load('vtrade.sym') || 'BTC-PERP', KIND = 'all', PF = 'all';
@@ -2280,4 +2567,4 @@ $('b-closeall').onclick = function () {
 </body>
 </html>
 
-<!-- icons:b60b6dfdb335.18145157 -->
+<!-- icons:4756fd6e41ab.acb9997a -->

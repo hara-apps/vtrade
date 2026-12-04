@@ -222,6 +222,8 @@ body.trade main{padding-bottom:0}
 .chover{display:none;position:absolute;top:38px;left:8px;z-index:3;pointer-events:none;padding:2px 6px;border-radius:6px;
   background:rgba(14,18,28,.8);font-size:10px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
 .chover.on{display:block}
+.cmarkl{display:none;position:absolute;left:10px;z-index:2;pointer-events:none;font-size:9px;font-weight:700;line-height:12px;
+  color:#D951EF;opacity:.55}
 .chartbox.full .cinfo,.chartbox.full .chover{top:calc(38px + env(safe-area-inset-top))}
 .ov-stat{position:absolute;top:40px;left:8px;right:8px;margin:0;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 /* на весь экран: график поверх всего, сверху пара, цена, таймфреймы и «свернуть» */
@@ -359,6 +361,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 .lsbar i{display:block;height:100%;background:var(--up)}.lsbar b{display:block;height:100%;flex:1;background:var(--down)}
 #t-news .mtop{gap:2px}#t-news .mtop .findbtn{width:34px}
 #n-sbar{display:none}#t-news.qmode #n-sbar{display:flex}#t-news.qmode #n-filt,#t-news.qmode #n-mode{display:none}
+.nmeta .nbadge.off{background:rgba(63,217,160,.16);color:#3FD9A0}
 .chip.deep{color:var(--acc-t);border-color:rgba(217,81,239,.4)}
 .chip.add{min-width:36px;font-weight:800}
 .ninp{width:100%;height:42px;margin-top:6px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px}
@@ -489,6 +492,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
          источник свечей - не поверх свечей, а в панели по значку ⓘ; тап вне панели её закрывает. -->
     <div class="cinfo" id="d-info-p"><div id="d-idx"></div><div class="pstrip" id="d-strip"></div><div class="cmp" id="d-cmp" style="display:none"></div><div id="src"></div></div>
     <div class="chover" id="d-hover"></div>
+    <div class="cmarkl" id="d-markl"></div>
   </div>
   <div class="sizebar">
     <div class="sizerow">
@@ -551,7 +555,7 @@ nav button.on{color:var(--acc-t);font-weight:700}
 
 <script>
 'use strict';
-var VERSION = '07ca7a183e7a';
+var VERSION = '8628e18f3a8a';
 var TG = window.Telegram && window.Telegram.WebApp;
 try { TG && TG.ready(); TG && TG.expand(); } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
@@ -613,6 +617,7 @@ var L = {
   'news.m_strong': ['Сильные', 'Strong'],
   'news.m_fresh': ['Свежие', 'Latest'],
   'news.more_auth': ['ещё {n} авторов', '{n} more authors'],
+  'news.off': ['офиц.', 'official'],
   'news.any_src': ['Любые источники', 'Any source'],
   'news.add': ['Добавить тикер или тему', 'Add a ticker or topic'],
   'news.add_ph': ['STRK или «листинги»', 'STRK or «listings»'],
@@ -818,8 +823,7 @@ var L = {
   'chart.nolib': ['График не загрузился (библиотека недоступна).', 'The chart did not load (library unavailable).'],
   'chart.nocandles': ['Свечей по {s} нет у опорного источника ({why}). Цена Variational — справа вверху.',
                       'No {s} candles at the reference source ({why}). The Variational price is at the top right.'],
-  'chart.mark_t': ['mark Variational', 'mark Variational'],
-  'chart.mark_main': ['Variational (мейннет)', 'Variational (mainnet)'],
+  'chart.mark_l': ['mark', 'mark'],
   'trade.index': ['индекс {p}', 'index {p}'],
   'trade.mark_test': ['mark тестнета', 'testnet mark'],
   'trade.mainnet_px': ['цена мейннета', 'mainnet price'],
@@ -1364,6 +1368,7 @@ function newsRow(it) {
   meta.appendChild(mk('span', 'nsrc', it.src === 'tg' ? 'TG' : 'X'));
   meta.appendChild(mk('span', 'nau', (it.src === 'x' ? '@' : '') + it.au));
   meta.appendChild(mk('span', '', '· ' + newsAgo(it.ts)));
+  if (it.off) meta.appendChild(mk('span', 'nbadge off', T('news.off')));     /* площадка или основатель (Ren 03.12) */
   var vn = NVENUES.filter(function (x) { return x[0] === it.venue; })[0];
   if (vn) meta.appendChild(mk('span', 'nbadge', vn[1]));
   String(it.tick || '').split(',').filter(Boolean).slice(0, 2).forEach(function (t) { meta.appendChild(mk('span', 'nbadge', t)); });
@@ -2209,8 +2214,9 @@ function chartInit() {
                                         wickDownColor: '#FF6B86', borderVisible: false, priceLineVisible: false,
                                         lastValueVisible: false });
   CHART.subscribeCrosshairMove(chartHover);
+  CHART.timeScale().subscribeVisibleLogicalRangeChange(markLabel);
   new ResizeObserver(function () { var c = $('chart');
-    CHART.applyOptions({ width: c.clientWidth, height: c.clientHeight || 212 }); }).observe($('chart'));
+    CHART.applyOptions({ width: c.clientWidth, height: c.clientHeight || 212 }); markLabel(); }).observe($('chart'));
 }
 async function chartLoad() {
   txt($('d-sym'), SYM); drawPair(); drawStar(); drawTradeSide(); drawPendChip(); $('d-tpsl').classList.remove('on');
@@ -2269,9 +2275,23 @@ function drawMark() {
   drawUnits();
   if (SERIES && v != null) {
     if (MARKLINE) SERIES.removePriceLine(MARKLINE);
-    MARKLINE = SERIES.createPriceLine({ price: v, color: '#D951EF', lineWidth: 1, lineStyle: 2, axisLabelVisible: true,
-                                        title: t ? T('chart.mark_t') : T('chart.mark_main') });
+    /* подпись у линии справа закрывала свечи (Ren 03.12): цена - только меткой на правой шкале, слово «mark» - мелко
+       у левого края линии, полупрозрачно */
+    MARKLINE = SERIES.createPriceLine({ price: v, color: '#D951EF', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
   }
+  txt($('d-markl'), T('chart.mark_l'));          /* откуда цена (тестнет или мейннет) - в панели ⓘ */
+  markLabel();
+}
+/* Слово «mark» над линией у левого края: координата цены на шкале меняется при прокрутке, масштабе и размере -
+   кадром позже (шкала пересчитывается при отрисовке). Вне видимой части графика - не показывать. */
+function markLabel() {
+  requestAnimationFrame(function () {
+    var el = $('d-markl'), v = curPrice(), c = $('chart');
+    var y = SERIES && v != null ? SERIES.priceToCoordinate(v) : null;
+    if (y == null || y < 14 || y > c.clientHeight - 30) { el.style.display = 'none'; return; }
+    var top = c.getBoundingClientRect().top - $('d-chartbox').getBoundingClientRect().top;
+    el.style.display = 'block'; el.style.top = Math.round(top + y - 14) + 'px';
+  });
 }
 function symLev() {
   var p = ((BOOK && BOOK.positions) || []).filter(function (x) { return x.symbol === SYM && x.leverage; })[0];
